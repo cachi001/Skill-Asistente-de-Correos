@@ -1,0 +1,126 @@
+# Prueba de instalar-outlook.ps1 en Windows limpios y descartables de GitHub (sin Office).
+# Corre sola al subir a la rama prueba-instalar-outlook. No toca ninguna PC real.
+# Que NO se puede probar aca: el cartel de permiso de Windows (la maquina ya es administradora)
+# y la activacion con la cuenta institucional (no hay pantalla para iniciar sesion).
+name: Probar instalar-outlook
+
+on:
+  push:
+    branches: [prueba-instalar-outlook]
+    paths: [".github/workflows/probar-instalacion.yml", "assets/outlook-clasico/**"]
+  workflow_dispatch:
+
+env:
+  CORREOS_TUP_SIN_VENTANA: "1"
+
+jobs:
+  probar:
+    name: ${{ matrix.caso }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-2022]
+        caso: [ninguno, office-sin-outlook]
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Estado inicial de la maquina
+        run: |
+          . .\assets\outlook-clasico\buzon-comun.ps1
+          $e = Estado-Outlook
+          "clasico='$($e.clasico)' nuevo=$($e.nuevo) usaNuevo=$($e.usaNuevo) office='$($e.office)' perfil=$($e.perfil)"
+          "Disco libre C: {0} GB" -f [math]::Round((Get-PSDrive C).Free/1GB,1)
+          (Get-CimInstance Win32_OperatingSystem).Caption
+
+      - name: Preparar Office SIN Outlook (solo caso office-sin-outlook)
+        if: matrix.caso == 'office-sin-outlook'
+        run: |
+          $d = "C:\Users\Public\previo"; New-Item -ItemType Directory -Force $d | Out-Null
+          Invoke-WebRequest https://officecdn.microsoft.com/pr/wsus/setup.exe -OutFile "$d\setup.exe"
+          @"
+          <Configuration>
+            <Add OfficeClientEdition="64" Channel="Current">
+              <Product ID="O365ProPlusRetail">
+                <Language ID="es-es" />
+                <ExcludeApp ID="Outlook" /><ExcludeApp ID="OutlookForWindows" />
+                <ExcludeApp ID="Groove" /><ExcludeApp ID="Lync" /><ExcludeApp ID="Teams" />
+              </Product>
+            </Add>
+            <Display Level="None" AcceptEULA="TRUE" />
+          </Configuration>
+          "@ | Set-Content -Encoding ascii "$d\previo.xml"
+          $t = Get-Date
+          $p = Start-Process "$d\setup.exe" -ArgumentList "/configure `"$d\previo.xml`"" -WorkingDirectory $d -Wait -PassThru
+          "Office sin Outlook: codigo $($p.ExitCode) en {0:n1} min" -f ((Get-Date) - $t).TotalMinutes
+          . .\assets\outlook-clasico\buzon-comun.ps1
+          $e = Estado-Outlook
+          "Despues: clasico='$($e.clasico)' office='$($e.office)'"
+          if ($e.clasico) { throw "La preparacion no deberia tener Outlook" }
+          if (-not $e.office) { throw "La preparacion no instalo Office" }
+
+      - name: "-Revisar (no cambia nada)"
+        run: |
+          $out = & .\assets\outlook-clasico\instalar-outlook.ps1 -Revisar
+          $out
+          $esperado = @{ 'ninguno' = '^NINGUNO'; 'office-sin-outlook' = '^OFFICE SIN OUTLOOK' }['${{ matrix.caso }}']
+          if (-not ($out | Select-String $esperado)) { throw "Se esperaba $esperado" }
+
+      - name: Sin -Confirmado no instala (codigo 2)
+        run: |
+          & .\assets\outlook-clasico\instalar-outlook.ps1
+          if ($LASTEXITCODE -ne 2) { throw "Esperaba codigo 2 y vino $LASTEXITCODE" }
+          $global:LASTEXITCODE = 0
+
+      - name: "-SoloPreparar (baja, verifica firma y arma la configuracion)"
+        run: |
+          & .\assets\outlook-clasico\instalar-outlook.ps1 -SoloPreparar
+          if ($LASTEXITCODE -ne 0) { throw "codigo $LASTEXITCODE" }
+          Get-Content C:\Users\Public\correos-tup\instalador\configuracion.xml
+
+      - name: "-Confirmado (INSTALACION REAL)"
+        timeout-minutes: 60
+        run: |
+          $t = Get-Date
+          $out = & .\assets\outlook-clasico\instalar-outlook.ps1 -Confirmado
+          $cod = $LASTEXITCODE
+          $out
+          "Codigo $cod en {0:n1} min" -f ((Get-Date) - $t).TotalMinutes
+          if ($cod -ne 0 -or -not ($out | Select-String '^INSTALADO')) { throw "No quedo instalado" }
+
+      - name: Que quedo instalado
+        run: |
+          . .\assets\outlook-clasico\buzon-comun.ps1
+          $e = Estado-Outlook
+          "clasico='$($e.clasico)' nuevo=$($e.nuevo) office='$($e.office)'"
+          $root = "$env:ProgramFiles\Microsoft Office\root\Office16"
+          $apps = 'OUTLOOK','WINWORD','EXCEL','POWERPNT','MSACCESS','MSPUB','ONENOTE'
+          foreach ($a in $apps) { "{0,-9} {1}" -f $a, (Test-Path "$root\$a.EXE") }
+          $c = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration'
+          "Version: $($c.VersionToReport)  Excluidas: $($c.'O365ProPlusRetail.ExcludedApps')"
+          "COM Outlook.Application registrado: " + (Test-Path 'Registry::HKEY_CLASSES_ROOT\Outlook.Application')
+          if (-not $e.clasico) { throw "Falta OUTLOOK.EXE" }
+          if ('${{ matrix.caso }}' -eq 'ninguno' -and (Test-Path "$root\WINWORD.EXE")) { throw "Caso ninguno: no deberia haber instalado Word" }
+          if ('${{ matrix.caso }}' -eq 'office-sin-outlook' -and -not (Test-Path "$root\WINWORD.EXE")) { throw "Caso office-sin-outlook: se perdio Word" }
+
+      - name: Volver a correrlo dice YA ESTA y -VolverAlClasico apaga el nuevo
+        run: |
+          $out = & .\assets\outlook-clasico\instalar-outlook.ps1 -Confirmado
+          $out
+          if (-not ($out | Select-String '^YA ESTA')) { throw "Esperaba YA ESTA" }
+          & .\assets\outlook-clasico\instalar-outlook.ps1 -VolverAlClasico
+          (Get-ItemProperty 'HKCU:\Software\Microsoft\Office\16.0\Outlook\Preferences').UseNewOutlook
+          & .\assets\outlook-clasico\revisar-equipo.ps1
+          $global:LASTEXITCODE = 0
+
+      - name: Guardar logs de Microsoft
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.caso }}-${{ matrix.os }}
+          path: C:\Users\Public\correos-tup\instalador\
+          if-no-files-found: ignore

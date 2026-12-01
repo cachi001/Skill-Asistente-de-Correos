@@ -79,9 +79,10 @@ if ($Revisar) {
 
 if ($VolverAlClasico) {
   if (-not $e.clasico) { Write-Output "NO: no hay Outlook clasico instalado. Primero hay que instalarlo (instalar-outlook.ps1)."; exit 1 }
-  $k = 'HKCU:\Software\Microsoft\Office\16.0\Outlook\Preferences'
-  if (-not (Test-Path $k)) { New-Item -Path $k | Out-Null }   # sin -Force: no borrar valores existentes
-  Set-ItemProperty -Path $k -Name UseNewOutlook -Value 0 -Type DWord
+  # CreateSubKey crea las carpetas que falten (Outlook recien instalado y nunca abierto no
+  # tiene ni 16.0\Outlook) y abre la que exista sin borrar nada (New-Item -Force si borraria).
+  $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Microsoft\Office\16.0\Outlook\Preferences')
+  $k.SetValue('UseNewOutlook', 0, [Microsoft.Win32.RegistryValueKind]::DWord); $k.Close()
   Write-Output "LISTO: el interruptor 'Nuevo Outlook' quedo apagado. Si el Outlook nuevo esta abierto, cerralo; la proxima vez abre el clasico."
   exit 0
 }

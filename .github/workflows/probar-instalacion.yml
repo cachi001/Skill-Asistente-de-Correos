@@ -8,7 +8,7 @@
 #   office-sin-outlook Microsoft 365 en INGLES, canal Mensual
 #                      de Empresa, sin Outlook/Access/Publisher/OneNote -> suma solo Outlook, sin tocar el resto
 #   office-32bits      Microsoft 365 de 32 bits, sin Outlook   -> suma Outlook de 32 bits
-#   hogar-estudiantes  Office Hogar y Estudiantes 2024 (no trae Outlook) -> Outlook al lado
+#   hogar-estudiantes  Office Hogar y Estudiantes 2021 (no trae Outlook) -> Outlook al lado
 name: Probar instalar-outlook
 
 on:
@@ -49,7 +49,7 @@ jobs:
           $add = @{
             'office-sin-outlook' = '<Add OfficeClientEdition="64" Channel="MonthlyEnterprise"><Product ID="O365ProPlusRetail"><Language ID="en-us" /><ExcludeApp ID="Outlook" /><ExcludeApp ID="OutlookForWindows" /><ExcludeApp ID="Access" /><ExcludeApp ID="Publisher" /><ExcludeApp ID="OneNote" /><ExcludeApp ID="Groove" /><ExcludeApp ID="Lync" /><ExcludeApp ID="Teams" /><ExcludeApp ID="Bing" /></Product></Add>'
             'office-32bits'      = '<Add OfficeClientEdition="32" Channel="Current"><Product ID="O365ProPlusRetail"><Language ID="es-es" /><ExcludeApp ID="Outlook" /><ExcludeApp ID="OutlookForWindows" /><ExcludeApp ID="Groove" /><ExcludeApp ID="Lync" /><ExcludeApp ID="Teams" /></Product></Add>'
-            'hogar-estudiantes'  = '<Add OfficeClientEdition="64" Channel="Current"><Product ID="HomeStudent2024Retail"><Language ID="en-us" /></Product></Add>'
+            'hogar-estudiantes'  = '<Add OfficeClientEdition="64" Channel="Current"><Product ID="HomeStudent2021Retail"><Language ID="en-us" /></Product></Add>'
           }['${{ matrix.caso }}']
           "<Configuration>$add<Display Level=""None"" AcceptEULA=""TRUE"" /></Configuration>" | Set-Content -Encoding ascii "$d\previo.xml"
           $t = Get-Date

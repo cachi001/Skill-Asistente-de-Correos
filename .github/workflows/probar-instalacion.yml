@@ -1,5 +1,5 @@
 # Prueba de instalar-outlook.ps1 en Windows limpios y descartables de GitHub (sin Office).
-# Corre sola al subir a la rama prueba-instalar-outlook. No toca ninguna PC real.
+# Corre sola al subir a la rama prueba-instalar-outlook (cambios en el workflow o en los scripts). No toca ninguna PC real.
 # Que NO se puede probar aca: el cartel de permiso de Windows (la maquina ya es administradora)
 # y la activacion con la cuenta institucional (no hay pantalla para iniciar sesion).
 #

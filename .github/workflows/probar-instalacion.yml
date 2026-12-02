@@ -150,6 +150,19 @@ jobs:
           & .\assets\outlook-clasico\revisar-equipo.ps1
           $global:LASTEXITCODE = 0
 
+      - name: Diagnostico si fallo
+        if: failure()
+        run: |
+          $d = "C:\Users\Public\correos-tup\instalador\diag"; New-Item -ItemType Directory -Force $d | Out-Null
+          Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' | Out-String -Width 400 | Tee-Object "$d\c2r.txt"
+          Get-ChildItem "$env:ProgramFiles\Microsoft Office", "${env:ProgramFiles(x86)}\Microsoft Office" -Recurse -Filter OUTLOOK.EXE -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+          foreach ($t in "$env:TEMP", "C:\Windows\Temp") {
+            Get-ChildItem $t -Filter *.log -ErrorAction SilentlyContinue | Where-Object LastWriteTime -gt (Get-Date).AddHours(-2) | ForEach-Object {
+              Copy-Item $_.FullName $d -ErrorAction SilentlyContinue
+              "== $($_.FullName)"; Get-Content $_.FullName | Select-String -Pattern 'error|fail|0x8|blocked|not supported|conflict' | Select-Object -Last 25
+            }
+          }
+
       - name: Guardar logs de Microsoft
         if: always()
         uses: actions/upload-artifact@v4

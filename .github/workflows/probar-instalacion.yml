@@ -2,6 +2,13 @@
 # Corre sola al subir a la rama prueba-instalar-outlook. No toca ninguna PC real.
 # Que NO se puede probar aca: el cartel de permiso de Windows (la maquina ya es administradora)
 # y la activacion con la cuenta institucional (no hay pantalla para iniciar sesion).
+#
+# Casos (lo que tiene la PC antes):
+#   ninguno            nada de Office                         -> instala solo Outlook
+#   office-sin-outlook Microsoft 365 en INGLES, canal Mensual
+#                      de Empresa, sin Outlook/Access/Publisher/OneNote -> suma solo Outlook, sin tocar el resto
+#   office-32bits      Microsoft 365 de 32 bits, sin Outlook   -> suma Outlook de 32 bits
+#   hogar-estudiantes  Office Hogar y Estudiantes 2024 (no trae Outlook) -> Outlook al lado
 name: Probar instalar-outlook
 
 on:
@@ -21,53 +28,63 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, windows-2022]
-        caso: [ninguno, office-sin-outlook]
+        os: [windows-2025]
+        caso: [ninguno, office-sin-outlook, office-32bits, hogar-estudiantes]
+        include:
+          - os: windows-2022
+            caso: ninguno
+          - os: windows-2022
+            caso: office-sin-outlook
     defaults:
       run:
         shell: powershell
     steps:
       - uses: actions/checkout@v4
 
-      - name: Estado inicial de la maquina
-        run: |
-          . .\assets\outlook-clasico\buzon-comun.ps1
-          $e = Estado-Outlook
-          "clasico='$($e.clasico)' nuevo=$($e.nuevo) usaNuevo=$($e.usaNuevo) office='$($e.office)' perfil=$($e.perfil)"
-          "Disco libre C: {0} GB" -f [math]::Round((Get-PSDrive C).Free/1GB,1)
-          (Get-CimInstance Win32_OperatingSystem).Caption
-
-      - name: Preparar Office SIN Outlook (solo caso office-sin-outlook)
-        if: matrix.caso == 'office-sin-outlook'
+      - name: Preparar lo que tiene la PC antes
+        if: matrix.caso != 'ninguno'
         run: |
           $d = "C:\Users\Public\previo"; New-Item -ItemType Directory -Force $d | Out-Null
           Invoke-WebRequest https://officecdn.microsoft.com/pr/wsus/setup.exe -OutFile "$d\setup.exe"
-          @"
-          <Configuration>
-            <Add OfficeClientEdition="64" Channel="Current">
-              <Product ID="O365ProPlusRetail">
-                <Language ID="es-es" />
-                <ExcludeApp ID="Outlook" /><ExcludeApp ID="OutlookForWindows" />
-                <ExcludeApp ID="Groove" /><ExcludeApp ID="Lync" /><ExcludeApp ID="Teams" />
-              </Product>
-            </Add>
-            <Display Level="None" AcceptEULA="TRUE" />
-          </Configuration>
-          "@ | Set-Content -Encoding ascii "$d\previo.xml"
+          $add = @{
+            'office-sin-outlook' = '<Add OfficeClientEdition="64" Channel="MonthlyEnterprise"><Product ID="O365ProPlusRetail"><Language ID="en-us" /><ExcludeApp ID="Outlook" /><ExcludeApp ID="OutlookForWindows" /><ExcludeApp ID="Access" /><ExcludeApp ID="Publisher" /><ExcludeApp ID="OneNote" /><ExcludeApp ID="Groove" /><ExcludeApp ID="Lync" /><ExcludeApp ID="Teams" /><ExcludeApp ID="Bing" /></Product></Add>'
+            'office-32bits'      = '<Add OfficeClientEdition="32" Channel="Current"><Product ID="O365ProPlusRetail"><Language ID="es-es" /><ExcludeApp ID="Outlook" /><ExcludeApp ID="OutlookForWindows" /><ExcludeApp ID="Groove" /><ExcludeApp ID="Lync" /><ExcludeApp ID="Teams" /></Product></Add>'
+            'hogar-estudiantes'  = '<Add OfficeClientEdition="64" Channel="Current"><Product ID="HomeStudent2024Retail"><Language ID="en-us" /></Product></Add>'
+          }['${{ matrix.caso }}']
+          "<Configuration>$add<Display Level=""None"" AcceptEULA=""TRUE"" /></Configuration>" | Set-Content -Encoding ascii "$d\previo.xml"
           $t = Get-Date
           $p = Start-Process "$d\setup.exe" -ArgumentList "/configure `"$d\previo.xml`"" -WorkingDirectory $d -Wait -PassThru
-          "Office sin Outlook: codigo $($p.ExitCode) en {0:n1} min" -f ((Get-Date) - $t).TotalMinutes
+          "Preparacion: codigo $($p.ExitCode) en {0:n1} min" -f ((Get-Date) - $t).TotalMinutes
           . .\assets\outlook-clasico\buzon-comun.ps1
           $e = Estado-Outlook
-          "Despues: clasico='$($e.clasico)' office='$($e.office)'"
           if ($e.clasico) { throw "La preparacion no deberia tener Outlook" }
           if (-not $e.office) { throw "La preparacion no instalo Office" }
+
+      - name: Foto de antes
+        run: |
+          function Foto {
+            $c = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction SilentlyContinue
+            $raiz = @("$env:ProgramFiles\Microsoft Office\root\Office16", "${env:ProgramFiles(x86)}\Microsoft Office\root\Office16") | Where-Object { Test-Path $_ } | Select-Object -First 1
+            $apps = [ordered]@{}
+            foreach ($a in 'OUTLOOK','WINWORD','EXCEL','POWERPNT','MSACCESS','MSPUB','ONENOTE') { $apps[$a] = [bool]($raiz -and (Test-Path "$raiz\$a.EXE")) }
+            [ordered]@{
+              productos = [string]$c.ProductReleaseIds; version = [string]$c.VersionToReport; bits = [string]$c.Platform
+              canal = [string]$c.CDNBaseUrl; idiomas = [string]$c.ClientCulture
+              carpetasIdioma = @(if ($raiz) { Get-ChildItem $raiz -Directory | Where-Object Name -match '^\d{4}$' | Select-Object -ExpandProperty Name })
+              raiz = [string]$raiz; apps = $apps
+              excluidas = @($c.PSObject.Properties | Where-Object Name -like '*.ExcludedApps' | ForEach-Object { "$($_.Name)=$($_.Value)" })
+            }
+          }
+          Foto | ConvertTo-Json -Depth 4 | Tee-Object C:\Users\Public\antes.json
+          Set-Content C:\Users\Public\foto.ps1 ("function Foto {`n" + ${function:Foto}.ToString() + "`n}")
+          "Disco libre C: {0} GB" -f [math]::Round((Get-PSDrive C).Free/1GB,1)
+          (Get-CimInstance Win32_OperatingSystem).Caption
 
       - name: "-Revisar (no cambia nada)"
         run: |
           $out = & .\assets\outlook-clasico\instalar-outlook.ps1 -Revisar
           $out
-          $esperado = @{ 'ninguno' = '^NINGUNO'; 'office-sin-outlook' = '^OFFICE SIN OUTLOOK' }['${{ matrix.caso }}']
+          $esperado = if ('${{ matrix.caso }}' -eq 'ninguno') { '^NINGUNO' } else { '^OFFICE SIN OUTLOOK' }
           if (-not ($out | Select-String $esperado)) { throw "Se esperaba $esperado" }
 
       - name: Sin -Confirmado no instala (codigo 2)
@@ -92,20 +109,34 @@ jobs:
           "Codigo $cod en {0:n1} min" -f ((Get-Date) - $t).TotalMinutes
           if ($cod -ne 0 -or -not ($out | Select-String '^INSTALADO')) { throw "No quedo instalado" }
 
-      - name: Que quedo instalado
+      - name: Comparar antes y despues
         run: |
-          . .\assets\outlook-clasico\buzon-comun.ps1
-          $e = Estado-Outlook
-          "clasico='$($e.clasico)' nuevo=$($e.nuevo) office='$($e.office)'"
-          $root = "$env:ProgramFiles\Microsoft Office\root\Office16"
-          $apps = 'OUTLOOK','WINWORD','EXCEL','POWERPNT','MSACCESS','MSPUB','ONENOTE'
-          foreach ($a in $apps) { "{0,-9} {1}" -f $a, (Test-Path "$root\$a.EXE") }
-          $c = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration'
-          "Version: $($c.VersionToReport)  Excluidas: $($c.'O365ProPlusRetail.ExcludedApps')"
-          "COM Outlook.Application registrado: " + (Test-Path 'Registry::HKEY_CLASSES_ROOT\Outlook.Application')
-          if (-not $e.clasico) { throw "Falta OUTLOOK.EXE" }
-          if ('${{ matrix.caso }}' -eq 'ninguno' -and (Test-Path "$root\WINWORD.EXE")) { throw "Caso ninguno: no deberia haber instalado Word" }
-          if ('${{ matrix.caso }}' -eq 'office-sin-outlook' -and -not (Test-Path "$root\WINWORD.EXE")) { throw "Caso office-sin-outlook: se perdio Word" }
+          . C:\Users\Public\foto.ps1
+          $a = Get-Content C:\Users\Public\antes.json -Raw | ConvertFrom-Json
+          $d = Foto
+          $d | ConvertTo-Json -Depth 4
+          $mal = @()
+          if (-not $d.apps.OUTLOOK) { $mal += "Falta OUTLOOK.EXE" }
+          if (-not (Test-Path 'Registry::HKEY_CLASSES_ROOT\Outlook.Application')) { $mal += "COM Outlook.Application no registrado" }
+          switch ('${{ matrix.caso }}') {
+            'ninguno' {
+              foreach ($x in 'WINWORD','EXCEL','POWERPNT','MSACCESS','MSPUB','ONENOTE') { if ($d.apps[$x]) { $mal += "Se instalo $x y debia ser solo Outlook" } }
+            }
+            default {
+              # Todo lo que habia sigue igual, y no aparecio nada que no estaba (salvo Outlook)
+              foreach ($x in 'WINWORD','EXCEL','POWERPNT','MSACCESS','MSPUB','ONENOTE') {
+                if ($a.apps.$x -ne $d.apps[$x]) { $mal += "$x cambio: antes $($a.apps.$x), despues $($d.apps[$x])" }
+              }
+              if ($a.version -ne $d.version) { $mal += "Cambio la version: $($a.version) -> $($d.version)" }
+              if ($a.bits -ne $d.bits)       { $mal += "Cambiaron los bits: $($a.bits) -> $($d.bits)" }
+              if ($a.canal -ne $d.canal)     { $mal += "Cambio el canal: $($a.canal) -> $($d.canal)" }
+              if ($a.raiz -ne $d.raiz)       { $mal += "Cambio la carpeta de Office: $($a.raiz) -> $($d.raiz)" }
+              $nuevosIdiomas = @($d.carpetasIdioma | Where-Object { $a.carpetasIdioma -notcontains $_ })
+              if ($nuevosIdiomas) { $mal += "Aparecieron idiomas nuevos: $($nuevosIdiomas -join ', ')" }
+              foreach ($p in ($a.productos -split ',')) { if (($d.productos -split ',') -notcontains $p) { $mal += "Se perdio el producto $p" } }
+            }
+          }
+          if ($mal) { $mal | ForEach-Object { "MAL: $_" }; throw "Hubo diferencias" } else { "BIEN: todo como se esperaba" }
 
       - name: Volver a correrlo dice YA ESTA y -VolverAlClasico apaga el nuevo
         run: |
@@ -113,7 +144,9 @@ jobs:
           $out
           if (-not ($out | Select-String '^YA ESTA')) { throw "Esperaba YA ESTA" }
           & .\assets\outlook-clasico\instalar-outlook.ps1 -VolverAlClasico
-          (Get-ItemProperty 'HKCU:\Software\Microsoft\Office\16.0\Outlook\Preferences').UseNewOutlook
+          if ($LASTEXITCODE -ne 0) { throw "VolverAlClasico fallo" }
+          $v = (Get-ItemProperty 'HKCU:\Software\Microsoft\Office\16.0\Outlook\Preferences').UseNewOutlook
+          if ($v -ne 0) { throw "UseNewOutlook quedo en $v" }
           & .\assets\outlook-clasico\revisar-equipo.ps1
           $global:LASTEXITCODE = 0
 

@@ -5,6 +5,8 @@
 #   - Excluye el Outlook NUEVO (OutlookForWindows): si no, queda el nuevo por defecto.
 #   - Si la PC tiene un Office viejo (2016/2019 MSI) lo reemplaza (RemoveMSI) por el actual
 #     completo, para no perder Word ni Excel. Sin Office previo, instala SOLO Outlook.
+#   - Si ya tiene un Office actual, le suma solo Outlook respetando version, canal, idioma,
+#     bits y programas; si su Office no trae Outlook (Hogar y Estudiantes), lo agrega al lado.
 #   - Los archivos van a C:\Users\Public (el instalador de Microsoft no lee carpetas privadas).
 #   - Baja el paquete directo de Microsoft (sin paquete local: un paquete parcial da error 1603).
 #
@@ -29,6 +31,32 @@ $msi = @(Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Unins
          Select-Object -ExpandProperty DisplayName -Unique)
 $hayOfficeViejo = $msi.Count -gt 0
 
+# Office actual ("Hacer clic y ejecutar": Microsoft 365, 2019, 2021, 2024). Se RESPETA tal cual:
+# misma version y canal, mismos idiomas, mismos 32/64 bits y mismos programas; solo se suma Outlook.
+# (Probado en GitHub Actions el 02/12/2026: ver .github/workflows/probar-instalacion.yml.)
+$c2r = try { Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction Stop } catch { $null }
+$productos = @(if ($c2r -and $c2r.ProductReleaseIds) { ([string]$c2r.ProductReleaseIds) -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ } })
+# Productos que traen Outlook (Microsoft 365 Apps/Empresa/Personal/Familia, Professional, Standard,
+# Hogar y Empresas...). Los que no (Hogar y Estudiantes, Word u otro suelto) no lo pueden sumar.
+$conOutlook = $productos | Where-Object { $_ -match '^(O365(ProPlus|Business|HomePrem|SmallBusPrem|EduCloud)|ProPlus|Standard|HomeBusiness|Professional|Mondo)' } | Select-Object -First 1
+$canales = @{
+  '492350f6-3a01-4f97-b9c0-c7c6ddf67d60' = 'Current';          '55336b82-a18d-4dd6-b5f6-9e5095c314a6' = 'MonthlyEnterprise'
+  '7ffbc6bf-bc32-4f92-8982-f9dd17fd3114' = 'SemiAnnual';       'b8f9b850-328d-4355-9145-c59439a0c4cf' = 'SemiAnnualPreview'
+  '64256afe-f5d9-4f86-8936-8840a6a4f5be' = 'CurrentPreview';   '5440fd1f-7ecb-4221-8110-145efaa6372f' = 'BetaChannel'
+  'f2e724c1-748f-4b47-8fb8-8e0d210e9208' = 'PerpetualVL2019';  '5030841d-c919-4594-8d2d-84ae4f96e58e' = 'PerpetualVL2021'
+  '7983bac0-e531-40cf-be00-fd24fe66619c' = 'PerpetualVL2024'
+}
+$canal = $null
+if ($c2r) {
+  foreach ($u in @($c2r.UpdateChannel, $c2r.CDNBaseUrl)) {
+    if ($u -and ([string]$u).ToLower() -match '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}' -and $canales[$Matches[0]]) { $canal = $canales[$Matches[0]]; break }
+  }
+}
+$appsOffice = 'Access','Bing','Excel','Groove','Lync','OneDrive','OneNote','Outlook','OutlookForWindows','PowerPoint','Publisher','Teams','Word'
+$soloOutlook = $appsOffice | Where-Object { $_ -ne 'Outlook' }   # excluir todo menos el Outlook clasico
+
+$modo = if ($hayOfficeViejo) { "reemplazar" } elseif ($conOutlook) { "sumar" } elseif ($productos.Count) { "al lado" } else { "solo outlook" }
+
 function Riesgos {
   $r = @()
   if ($hayOfficeViejo) {
@@ -36,8 +64,12 @@ function Riesgos {
     $r += "El Office nuevo se activa con la cuenta institucional, no con la clave del Office viejo. Si deja de tener esa cuenta (por ejemplo, deja de trabajar o estudiar ahi), se queda sin Office."
     $r += "Si la cuenta no incluye Office de escritorio (las A1 no; las A3 y A5 si), el Office viejo se saca igual y el nuevo no se puede activar: se quedaria sin Office que funcione. Confirmar la licencia antes."
     $r += "Los correos, la cuenta de Outlook y los documentos NO se borran (en la prueba del 25/11 quedaron todos)."
-  } elseif ($e.office) {
-    $r += "Se modifica el Office que ya tiene ($($e.office)) para sumarle Outlook clasico. Word y Excel quedan, pero pueden aparecer programas de Office que no tenia (PowerPoint, Access, Publisher, OneNote)."
+  } elseif ($modo -eq "sumar") {
+    $r += "Se le suma Outlook clasico al Office que ya tiene ($conOutlook). Queda igual todo lo demas: los mismos programas, la misma version, el mismo idioma. No se agregan otros programas."
+    $r += "Usa la licencia de ese Office: si ya lo usa activado, Outlook queda activado igual."
+  } elseif ($modo -eq "al lado") {
+    $r += "Su Office (" + ($productos -join ", ") + ") no trae Outlook. Se agrega solo el Outlook clasico de Microsoft 365, al lado; su Office queda igual."
+    $r += "Ese Outlook se activa con la cuenta institucional: si la cuenta no incluye Office de escritorio (las A1 no; las A3 y A5 si), queda instalado pero sin poder usarse. Su otro Office sigue andando igual."
   } else {
     $r += "Se instala solo el Outlook clasico. No se toca ningun otro programa."
     $r += "Se activa con la cuenta institucional: si la cuenta no incluye Office de escritorio (las A1 no; las A3 y A5 si), Outlook queda instalado pero sin poder usarse."
@@ -66,7 +98,7 @@ if ($Revisar) {
   switch ($sit) {
     "CLASICO"            { Write-Output ("CLASICO: el Outlook clasico esta instalado ({0}). {1}" -f $e.clasico, $(if ($e.perfil) { "Ya tiene cuenta configurada." } else { "Falta agregar la cuenta: agregar-cuenta.ps1" })) }
     "USA EL NUEVO"       { Write-Output "USA EL NUEVO: el clasico esta instalado pero el interruptor 'Nuevo Outlook' esta prendido, asi que abre el nuevo. Solucion: instalar-outlook.ps1 -VolverAlClasico" }
-    "OFFICE SIN OUTLOOK" { Write-Output "OFFICE SIN OUTLOOK: hay Office pero sin Outlook clasico. Solucion: instalar-outlook.ps1 (deja Office actualizado con Outlook; Word y Excel quedan)." }
+    "OFFICE SIN OUTLOOK" { Write-Output ("OFFICE SIN OUTLOOK: hay Office pero sin Outlook clasico. Solucion: instalar-outlook.ps1 (" + $(if ($modo -eq "reemplazar") { "reemplaza el Office viejo por el actual; Word y Excel quedan" } else { "le suma Outlook; lo demas queda igual" }) + ").") }
     "SOLO EL NUEVO"      { Write-Output "SOLO EL NUEVO: solo esta el Outlook nuevo, que la skill no puede manejar. Solucion: instalar-outlook.ps1 (instala el clasico)." }
     "NINGUNO"            { Write-Output "NINGUNO: no hay Outlook. Solucion: instalar-outlook.ps1 (instala solo el Outlook clasico)." }
   }
@@ -123,21 +155,42 @@ if ($firma.Status -ne "Valid" -or $firma.SignerCertificate.Subject -notmatch "Mi
   exit 1
 }
 
-# 2. Configuracion (la probada). Sin Office previo: solo Outlook. Con Office: completo.
-$bits = if ([Environment]::Is64BitOperatingSystem) { "64" } else { "32" }
-$fuera = @("OutlookForWindows", "Groove", "Lync")
-$completo = [bool]($e.office -or $hayOfficeViejo)
-if (-not $completo) { $fuera += "Access","Excel","OneDrive","OneNote","PowerPoint","Publisher","Teams","Word","Bing" }
+# 2. Configuracion segun lo que ya hay (ver $modo arriba)
+#   solo outlook : Microsoft 365 Apps con todo excluido menos Outlook.
+#   reemplazar   : Office viejo MSI -> Microsoft 365 Apps completo (RemoveMSI), sin el Outlook nuevo.
+#   sumar        : el MISMO producto que ya tiene, con sus mismas exclusiones menos Outlook.
+#   al lado      : su Office no trae Outlook -> se agrega Microsoft 365 Apps solo con Outlook.
+# Con Office ya instalado se repiten su version (MatchInstalled), canal, idiomas y bits:
+# Office no deja mezclar 32 y 64 bits ni dos versiones distintas.
+if ($c2r) {
+  $bits = if ($c2r.Platform -eq 'x86') { "32" } else { "64" }
+  $atrAdd = "OfficeClientEdition=""$bits"" Version=""MatchInstalled""" + $(if ($canal) { " Channel=""$canal""" } else { "" })
+  $idioma = "MatchInstalled"
+} else {
+  $bits = if ([Environment]::Is64BitOperatingSystem) { "64" } else { "32" }
+  $atrAdd = "OfficeClientEdition=""$bits"" Channel=""Current"""
+  $idioma = "es-es"
+}
+switch ($modo) {
+  "sumar" {
+    $producto = $conOutlook
+    $antes = [string]$c2r.("$conOutlook.ExcludedApps")
+    $fuera = @($antes -split ',' | ForEach-Object { $x = $_.Trim(); $appsOffice | Where-Object { $_ -eq $x } } | Where-Object { $_ -ne 'Outlook' })
+    $fuera = @($fuera + 'OutlookForWindows' | Select-Object -Unique)
+  }
+  "reemplazar" { $producto = "O365ProPlusRetail"; $fuera = @("OutlookForWindows", "Groove", "Lync") }
+  default      { $producto = "O365ProPlusRetail"; $fuera = $soloOutlook }   # solo outlook / al lado
+}
 $logs = Join-Path $dir "logs"
 $xml = @"
 <Configuration>
-  <Add OfficeClientEdition="$bits" Channel="Current">
-    <Product ID="O365ProPlusRetail">
-      <Language ID="es-es" />
+  <Add $atrAdd>
+    <Product ID="$producto">
+      <Language ID="$idioma" />
 $(($fuera | ForEach-Object { "      <ExcludeApp ID=""$_"" />" }) -join "`r`n")
     </Product>
   </Add>
-$(if ($hayOfficeViejo) { "  <RemoveMSI />`r`n" })  <Property Name="FORCEAPPSHUTDOWN" Value="TRUE" />
+$(if ($modo -eq "reemplazar") { "  <RemoveMSI />`r`n" })  <Property Name="FORCEAPPSHUTDOWN" Value="TRUE" />
   <Property Name="SharedComputerLicensing" Value="0" />
   <Display Level="Full" AcceptEULA="TRUE" />
   <Logging Level="Standard" Path="$logs" />
@@ -145,7 +198,12 @@ $(if ($hayOfficeViejo) { "  <RemoveMSI />`r`n" })  <Property Name="FORCEAPPSHUTD
 "@
 $cfg = Join-Path $dir "configuracion.xml"
 [IO.File]::WriteAllText($cfg, $xml)
-$que = if ($hayOfficeViejo) { "reemplaza el Office viejo por el actual (Outlook clasico, Word, Excel y PowerPoint)" } elseif ($completo) { "suma Outlook clasico al Office que ya hay" } else { "instala solo el Outlook clasico" }
+$que = switch ($modo) {
+  "reemplazar" { "reemplaza el Office viejo por el actual (Outlook clasico, Word, Excel y PowerPoint)" }
+  "sumar"      { "suma Outlook clasico al Office que ya hay ($conOutlook), sin cambiar nada mas" }
+  "al lado"    { "agrega solo el Outlook clasico al lado de su Office ($($productos -join ', '))" }
+  default      { "instala solo el Outlook clasico" }
+}
 
 if ($SoloPreparar) {
   Write-Output ("PREPARADO: instalador de Microsoft verificado ({0}). Va a: {1}. Configuracion en {2}. No se instalo nada." -f $firma.SignerCertificate.Subject.Split(',')[0], $que, $cfg)

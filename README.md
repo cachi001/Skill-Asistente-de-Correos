@@ -73,6 +73,18 @@ Necesitás:
 - **Los conectores de Google Drive y Google Sheets** (opcionales, recomendados), para tener
   la planilla en Google Sheets. Sin ellos, la planilla queda como Excel en tu computadora.
 
+**Qué conector hace falta para qué:**
+
+| Conector | Para qué | ¿Hace falta? |
+|---|---|---|
+| **Gmail** | Leer el correo y dejar los borradores | Solo si tu buzón es Gmail. Para Microsoft 365 no se usa |
+| **Google Drive** | **Crear** la planilla en tu Drive | Sí, para la planilla en Google Sheets |
+| **Google Sheets** | **Escribir** la planilla: cargar correos, actualizar estados, Pendientes y Respuestas guía | Sí, para la planilla en Google Sheets |
+
+Para la planilla van **los dos**: el de Drive crea archivos pero no puede cambiar lo que hay
+adentro, y el de Sheets escribe las celdas pero no puede crear un archivo nuevo. Si falta
+alguno de los dos, la planilla queda en Excel en tu PC.
+
 **Cómo activar un conector (una sola vez):** en Claude Desktop tocá tu nombre (abajo a la
 izquierda) → **Configuración** → **Conectores**, buscá el que necesitás (Gmail, Google Drive o
 Google Sheets) y tocá **Conectar**; elegí tu cuenta de Google y aceptá. Desde el navegador es
@@ -120,6 +132,9 @@ Para **actualizarla** más adelante:
 
 ```bash
 npx skills update tup-asistente-correos -g -y
+# y el freno de correos, si lo instalaste:
+claude plugin marketplace update correos-tup
+claude plugin update freno-correos@correos-tup
 ```
 
 La primera vez que la uses, la skill revisa qué correos tenés conectados, te pregunta para

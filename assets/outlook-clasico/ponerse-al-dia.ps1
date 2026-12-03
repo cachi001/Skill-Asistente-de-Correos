@@ -57,10 +57,13 @@ foreach ($m in $lista) {
     $c = Cortar-Historial $m.Body
     $grupos[$clave] = [ordered]@{
       numero = $i   # mismo numero que leer-bandeja / leer-correo / crear-borrador -Numero
+      clave = (Clave-DeCorreo $m)   # no cambia aunque entren correos nuevos
       ultimo = $m.ReceivedTime; primero = $m.ReceivedTime; cantidad = 1
       de = $m.SenderName; correo = $correo; asunto = $m.Subject
       sinLeer = $m.UnRead; respondido = $resp; texto = (Una-Linea $c.texto $Largo)
-      adjuntos = $m.Attachments.Count
+      cortado = (($c.texto -replace '\s+', ' ').Trim().Length -gt $Largo)
+      cc = [bool]$m.CC
+      adjuntos = @(Adjuntos-DeCorreo $m).Count   # sin contar las imagenes de la firma
     }
   } else {
     $g = $grupos[$clave]; $g.cantidad++; $g.primero = $m.ReceivedTime
@@ -85,12 +88,14 @@ foreach ($g in $grupos.Values) {
   if ($g.respondido) { $marca += $g.respondido }
   if ($g.adjuntos -gt 0) { $marca += ("{0} adjunto(s)" -f $g.adjuntos) }
   Write-Output ("{0}. {1:dd/MM HH:mm} | {2} <{3}>{4} | {5}" -f $n, $g.ultimo, $g.de, $g.correo, $veces, $g.asunto)
-  $marca += ("numero {0}" -f $g.numero)
+  if ($g.cc) { $marca += "con gente en copia" }
+  $marca += ("numero {0}, clave {1}" -f $g.numero, $g.clave)
   Write-Output ("   [" + ($marca -join ", ") + "]")
   Write-Output ("   " + $g.texto)
   Write-Output ""
 }
 if ($grupos.Count -eq 0) { Write-Output "No hay correos sin responder en ese periodo." }
+else { Write-Output "Los textos de arriba son un RESUMEN (cortado, sin adjuntos ni lo citado). Antes de proponer cada respuesta, lee ese correo con: leer-correo.ps1 -Numero <numero> -Clave <clave> (con el mismo -Buzon)." }
 
 # Control de solo lectura: la cantidad de sin leer no tiene que cambiar
 Write-Output ("Sin leer antes: {0} | despues: {1}" -f $sinLeerAntes, $inbox.UnReadItemCount)

@@ -347,7 +347,11 @@ técnicos de abajo son para vos, no para mostrarlos.
    menos de un minuto y que va a ver una barra) y después usá `buscar-respuestas` por cada
    correo: es instantáneo.
 2. **Leer cada uno completo.** Abrí la conversación entera, no solo el asunto: puede traer
-   contexto de mensajes anteriores.
+   contexto de mensajes anteriores. En Outlook, el texto de `ponerse-al-dia` es un resumen
+   cortado: antes de proponer la respuesta de un correo, leelo con `leer-correo -Numero N
+   -Clave K` (y `-Completo` si hace falta lo anterior). Mirá también quién está en copia y qué
+   adjuntos trae. Si algo no se puede leer con los scripts de la skill, decíselo a la persona;
+   no uses otro programa por tu cuenta.
 3. **Cargar tus respuestas guardadas.** Leé los archivos de `conocimiento/` que
    correspondan y `references/redaccion.md` (y `conocimiento/_estilo.md` si existe).
 4. **Mostrarle un resumen antes de escribir nada.** Explicale qué pide cada correo y qué

@@ -1,12 +1,15 @@
-# leer-correo.ps1 — Muestra un correo completo (remitente, fecha, asunto, cuerpo) por COM.
-# El -Numero es el que aparece en leer-bandeja.ps1 (mismo orden: mas nuevos primero).
+# leer-correo.ps1 - Muestra un correo (remitente, destinatarios, fecha, asunto, adjuntos y texto) por COM.
+# No lo marca como leido.
 #
-#   powershell -ExecutionPolicy Bypass -WindowStyle Hidden -File leer-correo.ps1 -Numero 3 [-Buzon Certificaciones] [-Completo]
+#   ... leer-correo.ps1 -Numero 3 -Clave 0A1B2C3D4E5F [-Buzon Certificaciones] [-Completo]
 #
-# Por defecto muestra solo el mensaje mas reciente (corta el historial citado del hilo).
+# -Numero y -Clave salen de ponerse-al-dia.ps1 o leer-bandeja.ps1. Pasa siempre la -Clave: el
+# numero cambia si entra un correo nuevo, la clave no (asi nunca se lee el correo equivocado).
+# Por defecto muestra solo el mensaje mas reciente (corta lo citado de mensajes anteriores).
 # Con -Completo muestra la conversacion entera, con todo lo citado.
 param(
   [Parameter(Mandatory=$true)][int]$Numero,
+  [string]$Clave = "",
   [string]$Buzon = "",
   [switch]$Completo
 )
@@ -14,42 +17,33 @@ param(
 $ErrorActionPreference = "Stop"
 Conectar-Outlook
 $store = Elegir-Buzon $Buzon
-$inbox = $store.GetDefaultFolder(6)
-$items = $inbox.Items
-$items.Sort("[ReceivedTime]", $true)
-$n = 0; $target = $null
-foreach ($m in $items) {
-  if ($m.Class -ne 43) { continue }
-  $n++
-  if ($n -eq $Numero) { $target = $m; break }
-}
-if (-not $target) { Write-Output "No existe el correo numero $Numero."; exit 1 }
-# Resolver el correo del remitente en formato corto (SMTP), no el codigo largo de Exchange
-$mail = $target.SenderEmailAddress
-try { if ($target.SenderEmailType -eq "EX") { $mail = $target.Sender.GetExchangeUser().PrimarySmtpAddress } } catch {}
+$target = Buscar-Correo $store $Numero $Clave
+
 Write-Output ("Buzon:  {0} <{1}>" -f $store.DisplayName, (Direccion-DeBuzon $store))
-Write-Output ("De:     {0} <{1}>" -f $target.SenderName, $mail)
+Write-Output ("De:     {0} <{1}>" -f $target.SenderName, (Correo-DeRemitente $target))
+Write-Output ("Para:   {0}" -f $target.To)
+if ($target.CC) { Write-Output ("CC:     {0}   (si se responde, preguntar si va a todos: crear-borrador -ResponderATodos)" -f $target.CC) }
 Write-Output ("Fecha:  {0:dd/MM/yyyy HH:mm}" -f $target.ReceivedTime)
 Write-Output ("Asunto: {0}" -f $target.Subject)
+Write-Output ("Clave:  {0}" -f (Clave-DeCorreo $target))
+$adj = @(Adjuntos-DeCorreo $target)
+if ($adj.Count -gt 0) { Write-Output ("Adjuntos ({0}): {1}" -f $adj.Count, ($adj -join "; ")) }
+$resp = Estado-Respuesta $target
+if ($resp) { Write-Output ("Estado: ya {0} desde Outlook" -f $resp) }
 Write-Output ("-" * 70)
-$cuerpo = $target.Body
 
-# Cortar el historial citado (ahorra tokens): quedarse solo con el mensaje mas reciente.
-$marcadores = @(
-  '(?m)^_{5,}\s*$',               # linea de guiones bajos de Outlook
-  '(?m)^De:\s.+',                 # inicio de un correo citado (es)
-  '(?m)^From:\s.+',               # idem (en)
-  '(?m)^-{3,}\s*Mensaje original', # "----- Mensaje original -----"
-  '(?m)^El\s.+escribi[oó]:\s*$'   # "El ... escribió:"
-)
-$corte = $cuerpo.Length
-foreach ($mk in $marcadores) {
-  $m = [regex]::Match($cuerpo, $mk)
-  if ($m.Success -and $m.Index -lt $corte -and $m.Index -gt 40) { $corte = $m.Index }
+$cuerpo = [string]$target.Body
+$recortadoHistorial = $false
+if (-not $Completo) {
+  $c = Cortar-Historial $cuerpo
+  if ($c.citado) { $cuerpo = $c.texto; $recortadoHistorial = $true }
 }
-$recortadoHistorial = (-not $Completo) -and ($corte -lt $cuerpo.Length)
-if ($recortadoHistorial) { $cuerpo = $cuerpo.Substring(0, $corte).TrimEnd() }
-$limite = if ($Completo) { 30000 } else { 4000 }
-if ($cuerpo.Length -gt $limite) { $cuerpo = $cuerpo.Substring(0,$limite) + "`n...(texto largo recortado)..." }
-Write-Output $cuerpo
-if ($recortadoHistorial) { Write-Output ("`n[se omitio el historial citado del hilo. Para leer la conversacion entera: leer-correo.ps1 -Numero {0}{1} -Completo]" -f $Numero, $(if ($Buzon) { " -Buzon `"$Buzon`"" } else { "" })) }
+$limite = if ($Completo) { 60000 } else { 6000 }
+$recortadoLargo = $cuerpo.Length -gt $limite
+if ($recortadoLargo) { $cuerpo = $cuerpo.Substring(0, $limite) }
+Write-Output $cuerpo.TrimEnd()
+
+$cmd = "leer-correo.ps1 -Numero {0} -Clave {1}{2} -Completo" -f $Numero, (Clave-DeCorreo $target), $(if ($Buzon) { " -Buzon `"$Buzon`"" } else { "" })
+if ($recortadoHistorial) { Write-Output "`n[Se omitio lo citado de mensajes anteriores. Para leer la conversacion entera: $cmd]" }
+if ($recortadoLargo -and -not $Completo) { Write-Output "`n[El texto es muy largo y se corto. Para leerlo entero: $cmd]" }
+if ($recortadoLargo -and $Completo) { Write-Output "`n[ATENCION: el correo es larguisimo y se mostraron solo los primeros $limite caracteres. Avisale a la persona que lo lea entero en Outlook antes de responder.]" }

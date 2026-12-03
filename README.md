@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📬 Asistente de Correos TUP
+# Asistente de Correos TUP
 
 **Ayuda a responder los correos de un buzón institucional o de Gmail de la Tecnicatura Universitaria en Programación (TUP, UTN) desde Claude Code, sea cual sea su uso: lee lo que llegó, lo clasifica, aprende de cómo ya se respondió y deja las respuestas listas para revisar y enviar. También atiende buzones compartidos.**
 
@@ -18,20 +18,20 @@ Pensada para gente **sin conocimiento técnico**: habla en castellano simple, ex
 
 ---
 
-## ✨ Qué hace
+## Qué hace
 
-- 📥 **Lee la bandeja** y lista lo que está sin responder.
-- 🗂️ **Clasifica** cada correo por tema (según para qué usás el buzón), **facultad** y **modalidad**, razonando, no por palabras fijas.
-- ✍️ **Redacta borradores** desde una base de respuestas validada, **adaptando el tono** (formal o informal según el correo).
-- ✅ **Envía solo con tu OK**, uno por uno, con adjuntos si hacen falta. Cada borrador tiene un **código de envío de un solo uso**: sin él no sale, y no se puede mandar dos veces.
-- 🔒 **Modo solo lectura** por buzón: si un correo es solo para mirar, la skill no puede armar ni enviar nada desde ahí, aunque alguien lo pida por error.
-- 📚 **Aprende de cómo ya se respondió**: recorre los enviados una vez y después encuentra al instante cómo se contestó algo parecido.
-- ⏳ **Te muestra qué está haciendo**: pasos numerados en el chat y una ventanita con barra y tiempo restante para lo que tarda.
-- 📊 **Lleva una planilla de seguimiento**, con el mismo formato para todos: un resumen con gráficos, lo pendiente con los días que lleva esperando, cada correo con su estado y las respuestas guía. En **Google Sheets** si tenés el conector, o en **Excel** en tu PC si no. Si le pedís otra hoja u otro gráfico, lo arma con el mismo estilo.
-- 📄 **Hace informes** del estado del correo (rápido en el chat o en PDF).
-- 🔒 **Nunca inventa datos** y **nunca mezcla facultades**.
+- **Lee la bandeja** y lista lo que está sin responder.
+- **Clasifica** cada correo por tema (según para qué usás el buzón), **facultad** y **modalidad**, razonando, no por palabras fijas.
+- **Redacta borradores** desde una base de respuestas validada, **adaptando el tono** (formal o informal según el correo).
+- **Envía solo con tu OK**, uno por uno, con adjuntos si hacen falta. Cada borrador tiene un **código de envío de un solo uso**: sin él no sale, y no se puede mandar dos veces.
+- **Modo solo lectura** por buzón: si un correo es solo para mirar, la skill no puede armar ni enviar nada desde ahí, aunque alguien lo pida por error.
+- **Aprende de cómo ya se respondió**: recorre los enviados una vez y después encuentra al instante cómo se contestó algo parecido.
+- **Te muestra qué está haciendo**: pasos numerados en el chat y una ventanita con barra y tiempo restante para lo que tarda.
+- **Lleva una planilla de seguimiento**, con el mismo formato para todos: un resumen con gráficos, lo pendiente con los días que lleva esperando, cada correo con su estado y las respuestas guía. En **Google Sheets** si tenés el conector, o en **Excel** en tu PC si no. Si le pedís otra hoja u otro gráfico, lo arma con el mismo estilo.
+- **Hace informes** del estado del correo (rápido en el chat o en PDF).
+- **Nunca inventa datos** y **nunca mezcla facultades**.
 
-## 🔌 Cómo se conecta al correo
+## Cómo se conecta al correo
 
 Dos caminos, según el buzón:
 
@@ -48,7 +48,7 @@ Microsoft 365  ⇄  Outlook en tu PC  ⇄  la skill
              (app oficial)      "listá / redactá / enviá"
 ```
 
-## 🧠 La base de conocimiento
+## La base de conocimiento
 
 Es lo único de lo que la skill saca la información institucional, y **la valida la persona**. Vive en archivos Markdown locales, **uno por tema**, en `~/.correos-tup/conocimiento/` (editables a mano).
 
@@ -56,7 +56,7 @@ Los temas dependen de para qué se usa el buzón. Por ejemplo, uno de consultas 
 
 Cada entrada lleva su **Ámbito** (facultad), **Modalidad** y **Tono sugerido**. **Nunca** guarda datos personales ni contraseñas. Crece solo con preguntas nuevas distintas (se estanca, queda navegable), y lo que no está validado sale con un hueco `[COMPLETAR]` en vez de un dato inventado.
 
-## 🧰 Antes de empezar
+## Antes de empezar
 
 Necesitás:
 
@@ -91,7 +91,7 @@ Google Sheets) y tocá **Conectar**; elegí tu cuenta de Google y aceptá. Desde
 lo mismo en claude.ai/settings/connectors. Vale igual para la terminal y la app, con la misma
 cuenta de Claude. Si te falta alguno, la skill te avisa y te guía.
 
-## 📦 Instalación
+## Instalación
 
 **La forma más fácil: pedíselo a Claude.** Abrí Claude Code y pegale esta frase:
 
@@ -142,7 +142,7 @@ qué usás el buzón y crea sola la carpeta de la base de respuestas en
 `~/.correos-tup/conocimiento/`. No te pide contraseñas: si hay que iniciar sesión, la
 escribís vos en la ventana de Google o de Microsoft.
 
-## 💬 Uso
+## Uso
 
 Le hablás en castellano, por ejemplo:
 
@@ -153,7 +153,7 @@ Le hablás en castellano, por ejemplo:
 
 La skill muestra un menú corto, arma la tabla de clasificación y te propone cada respuesta con su fuente. **Nada sale sin tu OK.**
 
-## 📁 Estructura
+## Estructura
 
 ```
 tup-asistente-correos/
@@ -189,7 +189,7 @@ tup-asistente-correos/
 └── plugin/freno-correos/             # el freno: confirma envíos y bloquea papelera/spam
 ```
 
-## 🧭 Decisiones de diseño
+## Decisiones de diseño
 
 - **Solo instrucciones, sin servidor propio.** Usa el conector oficial de Gmail y, para Microsoft, el Outlook ya instalado. Menos cosas que instalar y que puedan romperse.
 - **Base en Markdown local, no en una base de datos.** Es criterio humano: la persona la lee, valida y corrige en segundos.
@@ -197,6 +197,6 @@ tup-asistente-correos/
 - **Borrador primero, envío después.** Crear un borrador no tiene consecuencias; enviar sí. Un OK vale por un solo correo.
 - **La planilla la arma un script, no se copia de otra.** Sale siempre igual para todos, sin depender de ningún archivo compartido, y con los datos de cada persona.
 
-## 📄 Licencia
+## Licencia
 
 [Apache-2.0](LICENSE)

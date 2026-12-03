@@ -1,10 +1,14 @@
 # leer-correo.ps1 — Muestra un correo completo (remitente, fecha, asunto, cuerpo) por COM.
 # El -Numero es el que aparece en leer-bandeja.ps1 (mismo orden: mas nuevos primero).
 #
-#   powershell -ExecutionPolicy Bypass -WindowStyle Hidden -File leer-correo.ps1 -Numero 3 [-Buzon Certificaciones]
+#   powershell -ExecutionPolicy Bypass -WindowStyle Hidden -File leer-correo.ps1 -Numero 3 [-Buzon Certificaciones] [-Completo]
+#
+# Por defecto muestra solo el mensaje mas reciente (corta el historial citado del hilo).
+# Con -Completo muestra la conversacion entera, con todo lo citado.
 param(
   [Parameter(Mandatory=$true)][int]$Numero,
-  [string]$Buzon = ""
+  [string]$Buzon = "",
+  [switch]$Completo
 )
 . "$PSScriptRoot\buzon-comun.ps1"
 $ErrorActionPreference = "Stop"
@@ -43,8 +47,9 @@ foreach ($mk in $marcadores) {
   $m = [regex]::Match($cuerpo, $mk)
   if ($m.Success -and $m.Index -lt $corte -and $m.Index -gt 40) { $corte = $m.Index }
 }
-$recortadoHistorial = $corte -lt $cuerpo.Length
+$recortadoHistorial = (-not $Completo) -and ($corte -lt $cuerpo.Length)
 if ($recortadoHistorial) { $cuerpo = $cuerpo.Substring(0, $corte).TrimEnd() }
-if ($cuerpo.Length -gt 4000) { $cuerpo = $cuerpo.Substring(0,4000) + "`n...(texto largo recortado)..." }
+$limite = if ($Completo) { 30000 } else { 4000 }
+if ($cuerpo.Length -gt $limite) { $cuerpo = $cuerpo.Substring(0,$limite) + "`n...(texto largo recortado)..." }
 Write-Output $cuerpo
-if ($recortadoHistorial) { Write-Output "`n[se omitio el historial citado del hilo para ahorrar; pedir el correo completo si hace falta]" }
+if ($recortadoHistorial) { Write-Output ("`n[se omitio el historial citado del hilo. Para leer la conversacion entera: leer-correo.ps1 -Numero {0}{1} -Completo]" -f $Numero, $(if ($Buzon) { " -Buzon `"$Buzon`"" } else { "" })) }

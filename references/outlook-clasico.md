@@ -113,6 +113,9 @@ El `-Numero` es el que devuelve el listado (orden: más nuevos primero).
 - **Leer uno completo** (para entender qué pide):
   `... leer-correo.ps1 -Numero 3`
   Devuelve remitente, fecha, asunto y el cuerpo (sin el historial citado del hilo).
+  Si para responder hace falta lo que se dijo antes en el hilo (por ejemplo, el correo
+  dice "como te comenté" o "lo que pediste"), agregá `-Completo`: muestra la conversación
+  entera. No uses otro programa para leer el correo.
 
 - **Dejar un borrador** (NO envía; queda en Borradores):
   - Respuesta en el hilo: `... crear-borrador.ps1 -Numero 3 -CuerpoArchivo "C:\...\respuesta.txt"`

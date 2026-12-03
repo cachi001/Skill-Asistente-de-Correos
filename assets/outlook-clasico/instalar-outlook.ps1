@@ -165,7 +165,11 @@ if ($firma.Status -ne "Valid" -or $firma.SignerCertificate.Subject -notmatch "Mi
 if ($c2r) {
   $bits = if ($c2r.Platform -eq 'x86') { "32" } else { "64" }
   $atrAdd = "OfficeClientEdition=""$bits"" Version=""MatchInstalled""" + $(if ($canal) { " Channel=""$canal""" } else { "" })
-  $idioma = "MatchInstalled"
+  # MatchInstalled solo sirve para un producto que YA esta (sumar). Para uno nuevo (al lado,
+  # reemplazar) Microsoft lo ignora sin error ("has no full-product culture to add, ignoring
+  # the add": probado en GitHub Actions con Hogar y Estudiantes), asi que va el idioma que ya tiene.
+  $culturas = @(([string]$c2r.ClientCulture) -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^[a-z]{2}-[a-z]{2}$' })
+  $idioma = if ($modo -eq "sumar") { "MatchInstalled" } elseif ($culturas) { $culturas[0] } else { "es-es" }
 } else {
   $bits = if ([Environment]::Is64BitOperatingSystem) { "64" } else { "32" }
   $atrAdd = "OfficeClientEdition=""$bits"" Channel=""Current"""
@@ -226,5 +230,5 @@ if ($e.clasico) {
   exit 0
 }
 $cod = try { $p.ExitCode } catch { "?" }
-Write-Output ("NO SE INSTALO (codigo {0}). Detalle en {1}. Si la cuenta no incluye Office de escritorio (por ejemplo las A1), Microsoft no deja usarlo con esa cuenta." -f $cod, $logs)
+Write-Output ("NO SE INSTALO (codigo {0}). Detalle de Microsoft en los .log mas nuevos de {1} y de C:\Windows\Temp (se llaman como la PC + la fecha). Si la cuenta no incluye Office de escritorio (por ejemplo las A1), Microsoft no deja usarlo con esa cuenta." -f $cod, $env:TEMP)
 exit 1

@@ -40,7 +40,7 @@ $store = Elegir-Buzon $Buzon
 Exigir-Escritura $store
 
 $orig = $null
-if ($Numero -gt 0) {
+if ($Numero -gt 0 -or $Clave) {
   $orig = Buscar-Correo $store $Numero $Clave
   $mail = if ($ResponderATodos) { $orig.ReplyAll() } else { $orig.Reply() }
   $mail.Body = $Cuerpo + "`r`n`r`n" + $mail.Body   # respuesta arriba, cita abajo

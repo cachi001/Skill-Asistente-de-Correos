@@ -91,7 +91,7 @@ Guardar-Json ([ordered]@{
 
 Write-Output ("INDICE de {0}: {1} respuestas y {2} avisos (nuevos en esta pasada: {3} correos)." -f $store.DisplayName, $respuestas.Count, $avisos.Count, $lista.Count)
 Write-Output "Temas que mas se respondieron:"
-$respuestas | Group-Object { $_.asunto.ToLower() } | Sort-Object Count -Descending | Select-Object -First 15 | ForEach-Object { Write-Output ("  {0,4}  {1}" -f $_.Count, $_.Group[0].asunto) }
+$respuestas | Group-Object { $_.asunto.ToLower() } | Sort-Object Count -Descending | Select-Object -First 15 | ForEach-Object { Write-Output ("  {0,4}  {1}" -f $_.Count, $(if ($_.Group[0].asunto) { $_.Group[0].asunto } else { "(sin asunto)" })) }
 Write-Output "Firmas mas usadas (quien responde):"
 $firmasPrev.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 5 | ForEach-Object { Write-Output ("  {0,4}  {1}" -f $_.Value, $_.Key) }
 Write-Output "Buscar como se respondio algo: buscar-respuestas.ps1 -Buzon ... -Texto ""palabras"""

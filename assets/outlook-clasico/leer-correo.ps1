@@ -8,7 +8,7 @@
 # Por defecto muestra solo el mensaje mas reciente (corta lo citado de mensajes anteriores).
 # Con -Completo muestra la conversacion entera, con todo lo citado.
 param(
-  [Parameter(Mandatory=$true)][int]$Numero,
+  [int]$Numero = 0,
   [string]$Clave = "",
   [string]$Buzon = "",
   [switch]$Completo

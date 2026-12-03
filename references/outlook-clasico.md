@@ -165,10 +165,11 @@ Solo aparece si la tarea pasa de ~2 segundos. Se apaga con `CORREOS_TUP_SIN_VENT
 
 ## Flujo con la persona
 
-Es el mismo de la skill: listar sin responder → leer cada uno → mostrar el resumen en
-castellano (de quién / qué pide / qué conviene hacer) y pedir confirmación → armar los
-borradores desde la base de conocimiento → mostrar cada borrador completo → crear el
-borrador → enviar **solo** con el OK para ese correo. La clasificación por tema, facultad
+Es el mismo de la skill: listar sin responder → leer cada uno con `leer-correo` → mostrar
+en el chat cada correo con su **respuesta propuesta abajo** y en qué se basó (base de
+conocimiento o respuesta anterior de los enviados), sin preguntar antes si se quieren las
+respuestas → la persona dice cuáles dejar como borrador y qué cambiar → crear esos
+borradores → enviar **solo** con el OK para ese correo. La clasificación por tema, facultad
 y modalidad la hace la skill leyendo la base; estos scripts solo leen y escriben en Outlook.
 
 ## Límite

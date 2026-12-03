@@ -8,7 +8,7 @@ Una skill para **Claude Code** que lee los correos de un buzón institucional o 
 **Tecnicatura Universitaria en Programación (TUP, UTN)**, los clasifica, busca cómo ya se respondió
 y deja cada respuesta lista para que la revises y la envíes. También atiende buzones compartidos.
 
-![version](https://img.shields.io/badge/versión-0.8.2-1f5fa8)
+![version](https://img.shields.io/badge/versión-0.8.3-1f5fa8)
 ![licencia](https://img.shields.io/badge/licencia-Apache--2.0-1a7f45)
 ![plataforma](https://img.shields.io/badge/Claude%20Code-terminal%20y%20escritorio-6b7684)
 ![correo](https://img.shields.io/badge/correo-Gmail%20%7C%20Microsoft%20365-c2410c)

@@ -56,7 +56,7 @@ Los temas dependen de para qué se usa el buzón. Por ejemplo, uno de consultas 
 
 Cada entrada lleva su **Ámbito** (facultad), **Modalidad** y **Tono sugerido**. **Nunca** guarda datos personales ni contraseñas. Crece solo con preguntas nuevas distintas (se estanca, queda navegable), y lo que no está validado sale con un hueco `[COMPLETAR]` en vez de un dato inventado.
 
-## Antes de empezar
+## 🧰 Antes de empezar
 
 Necesitás:
 
@@ -91,7 +91,7 @@ Google Sheets) y tocá **Conectar**; elegí tu cuenta de Google y aceptá. Desde
 lo mismo en claude.ai/settings/connectors. Vale igual para la terminal y la app, con la misma
 cuenta de Claude. Si te falta alguno, la skill te avisa y te guía.
 
-## Instalación
+## 📦 Instalación
 
 **La forma más fácil: pedíselo a Claude.** Abrí Claude Code y pegale esta frase:
 

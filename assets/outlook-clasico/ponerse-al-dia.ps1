@@ -13,7 +13,7 @@ param(
   [string]$Buzon = "",
   [int]$Dias = 14,
   [int]$Largo = 700,
-  [string]$Incluir = "",
+  [ValidateSet("", "respondidos")][string]$Incluir = "",
   [switch]$SoloNuevos
 )
 . "$PSScriptRoot\buzon-comun.ps1"
@@ -35,9 +35,10 @@ $sinLeerAntes = $inbox.UnReadItemCount
 
 # Primero cuantos hay en el periodo (para la barra de progreso)
 $lista = New-Object System.Collections.ArrayList
+$otros = 0   # invitaciones a reuniones, avisos de entrega y otros que no son correos
 foreach ($m in $items) {
-  if ($m.Class -ne 43) { continue }
   if ($m.ReceivedTime -lt $desde) { break }
+  if ($m.Class -ne 43) { $otros++; continue }
   [void]$lista.Add($m)
 }
 
@@ -48,7 +49,7 @@ foreach ($m in $lista) {
   $i++
   Progreso-Avanzar $i $lista.Count "Leyendo los correos que llegaron"
   $resp = Estado-Respuesta $m
-  if ($resp -and $Incluir -ne "respondidos") { $yaRespondidos++; continue }
+  if ($resp) { $yaRespondidos++; if ($Incluir -ne "respondidos") { continue } }
   $correo = (Correo-DeRemitente $m)
   if ($correo -and $correo.ToLower() -eq $dirBuzon) { continue }   # mensajes del propio buzon
   $tema = ($m.Subject -replace '^\s*((RE|Re|RV|Rv|FW|Fw|Fwd|FWD|RE \d+)\s*:\s*)+', '').Trim().ToLower()
@@ -94,7 +95,11 @@ foreach ($g in $grupos.Values) {
   Write-Output ("   " + $g.texto)
   Write-Output ""
 }
-if ($grupos.Count -eq 0) { Write-Output "No hay correos sin responder en ese periodo." }
+if ($otros -gt 0) { Write-Output ("Ademas hay {0} elemento(s) en el periodo que no son correos (invitaciones a reuniones, avisos de entrega): no se muestran aca, se ven en Outlook." -f $otros) }
+if ($grupos.Count -eq 0) {
+  if ($SoloNuevos) { Write-Output ("No llego nada nuevo sin responder desde la vez anterior ({0:dd/MM HH:mm}). Lo que ya estaba pendiente sigue ahi: para verlo, correr sin -SoloNuevos." -f $desde) }
+  else { Write-Output "No hay correos sin responder en ese periodo." }
+}
 else { Write-Output "Los textos de arriba son un RESUMEN (cortado, sin adjuntos ni lo citado). Antes de proponer cada respuesta, lee ese correo con: leer-correo.ps1 -Numero <numero> -Clave <clave> (con el mismo -Buzon)." }
 
 # Control de solo lectura: la cantidad de sin leer no tiene que cambiar

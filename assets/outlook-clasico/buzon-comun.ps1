@@ -53,14 +53,19 @@ function Lista-Buzones {
 # Sin -Buzon: la cuenta principal. Con -Buzon: el unico que coincide por nombre o direccion.
 function Elegir-Buzon([string]$nombre) {
   if (-not $nombre) { return $script:ns.DefaultStore }
-  $hits = @()
+  $hits = @(); $exactos = @()
   foreach ($s in (Lista-Buzones)) {
-    if ($s.DisplayName -like "*$nombre*" -or (Direccion-DeBuzon $s) -like "*$nombre*") { $hits += $s }
+    $dir = Direccion-DeBuzon $s
+    if ($s.DisplayName -eq $nombre -or $dir -eq $nombre) { $exactos += $s }
+    if ($s.DisplayName -like "*$nombre*" -or $dir -like "*$nombre*") { $hits += $s }
   }
+  if ($exactos.Count -eq 1) { return $exactos[0] }   # el nombre o la direccion exacta gana
   if ($hits.Count -eq 1) { return $hits[0] }
-  if ($hits.Count -eq 0) { Write-Output "ERROR: no hay ningun buzon que coincida con '$nombre'." }
-  else { Write-Output "ERROR: '$nombre' coincide con varios buzones. Precisa mas:" }
-  foreach ($s in (Lista-Buzones)) { Write-Output (" - {0} <{1}>" -f $s.DisplayName, (Direccion-DeBuzon $s)) }
+  if ($hits.Count -eq 0) {
+    Write-Output "ERROR: no hay ningun buzon que coincida con '$nombre'. Los que hay son:"
+    $hits = @(Lista-Buzones)
+  } else { Write-Output "ERROR: '$nombre' coincide con varios buzones. Usa la direccion completa de uno de estos:" }
+  foreach ($s in $hits) { Write-Output (" - {0} <{1}>" -f $s.DisplayName, (Direccion-DeBuzon $s)) }
   exit 1
 }
 
@@ -293,31 +298,28 @@ function Clave-DeCorreo($m) {
   return $id.Substring($id.Length - 12)
 }
 
+# Con -Clave manda la clave (el numero es solo una ayuda); sin clave, el numero.
+# Recorre la bandeja entera si hace falta (sin tope), asi nunca dice que no existe algo que si esta.
 function Buscar-Correo($store, [int]$numero, [string]$clave) {
+  if (-not $clave -and $numero -lt 1) { Write-Output "ERROR: falta -Numero o -Clave (salen del listado)."; exit 1 }
   $items = $store.GetDefaultFolder(6).Items
   $items.Sort("[ReceivedTime]", $true)
-  $n = 0; $enNumero = $null; $porClave = $null; $numClave = 0
+  $n = 0; $hallado = $null
   foreach ($m in $items) {
     if ($m.Class -ne 43) { continue }
     $n++
-    if ($n -eq $numero) { $enNumero = $m }
-    if ($clave -and -not $porClave -and (Clave-DeCorreo $m) -eq $clave) { $porClave = $m; $numClave = $n }
-    if ($enNumero -and (-not $clave -or $porClave)) { break }
-    if ($n -gt 2000) { break }
+    if ($clave) { if ((Clave-DeCorreo $m) -eq $clave) { $hallado = $m; break } }
+    elseif ($n -eq $numero) { $hallado = $m; break }
   }
-  if ($clave) {
-    if ($porClave) {
-      # [Console]::Out y no Write-Output: lo que escribe una funcion con Write-Output se mezcla con lo que devuelve
-      $script:numeroReal = $numClave
-      if ($numClave -ne $numero) { [Console]::Out.WriteLine(("AVISO: el numero {1} no corresponde a esa clave (puede que hayan entrado correos o que el numero estuviera mal). Ese correo es el numero {0}: se uso ese." -f $numClave, $numero)) }
-      return $porClave
-    }
-    Write-Output ("ERROR: no encontre el correo con clave {0} en la bandeja (se movio, se borro o es de otro buzon). Volve a listar los correos." -f $clave)
+  if (-not $hallado) {
+    if ($clave) { Write-Output ("ERROR: en la bandeja de entrada de {0} no hay ningun correo con la clave {1} (revise los {2} correos). Puede que lo hayan movido a otra carpeta o borrado, o que la clave sea de otro buzon. Volve a listar los correos." -f $store.DisplayName, $clave, $n) }
+    else { Write-Output ("ERROR: la bandeja de entrada de {0} tiene {1} correos (sin contar invitaciones ni avisos automaticos), no hay numero {2}." -f $store.DisplayName, $n, $numero) }
     exit 1
   }
-  if (-not $enNumero) { Write-Output "ERROR: no existe el correo numero $numero en ese buzon."; exit 1 }
-  $script:numeroReal = $numero
-  return $enNumero
+  $script:numeroReal = $n
+  # [Console]::Out y no Write-Output: lo que escribe una funcion con Write-Output se mezcla con lo que devuelve
+  if ($clave -and $numero -gt 0 -and $n -ne $numero) { [Console]::Out.WriteLine(("AVISO: el numero {1} no corresponde a esa clave (puede que hayan entrado correos o que el numero estuviera mal). Ese correo es el numero {0}: se uso ese." -f $n, $numero)) }
+  return $hallado
 }
 
 # Nombres de los adjuntos de un correo (sin las imagenes de la firma)

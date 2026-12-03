@@ -52,7 +52,7 @@ Write-Output ("Buscando en {0} (indice al {1}): {2}" -f $idx.buzon, ([datetime]$
 if (-not $cands) { Write-Output "No encontre nada parecido en lo enviado. Hay que preguntarle a la persona."; exit 0 }
 $top = $cands | Sort-Object @{ e = { $_.p }; Descending = $true }, @{ e = { $_.fecha }; Descending = $true } | Select-Object -First $Max
 foreach ($c in $top) {
-  Write-Output ("=== {0} del {1} | {2}" -f $c.tipo, ([datetime]$c.fecha).ToString("dd/MM/yyyy"), $c.asunto)
+  Write-Output ("=== {0} del {1} | {2}" -f $c.tipo, ([datetime]$c.fecha).ToString("dd/MM/yyyy"), $(if ($c.asunto) { $c.asunto } else { "(sin asunto)" }))
   if ($c.pregunta) { Write-Output ("   Le preguntaron: " + (Una-Linea $c.pregunta 400)) }
   Write-Output ("   Se respondio: " + (Una-Linea $c.texto 1200))
   Write-Output ""

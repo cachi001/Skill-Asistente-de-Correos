@@ -77,7 +77,7 @@ flowchart LR
 
 ## Qué hace
 
-| | |
+| Función | Qué hace |
 |---|---|
 | **Lee la bandeja** | Lista todo lo que está sin responder, en una pasada. |
 | **Clasifica razonando** | Por tema (según para qué usás el buzón), **facultad** y **modalidad**. No por palabras fijas. |

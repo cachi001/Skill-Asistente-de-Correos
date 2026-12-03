@@ -282,7 +282,7 @@ Antes de mostrar el menú, averiguá el estado real para rellenar los `<…>`: c
 hay sin responder (listar) y cuántos temas tiene la base (archivos en `conocimiento/`). Si
 algo falla, mostralo en vez de inventar un número.
 
-La persona elige y arrancás por ahí. Si pide directo "ponete al día con los correos",
+La persona elige y arrancás por ahí. Si pide directo "ponete al día con los correos" o "leé los correos",
 andá a la opción 1 sin mostrar el menú.
 
 Si todavía no hay correo conectado, no muestres el menú: explicale primero, en palabras
@@ -354,39 +354,58 @@ técnicos de abajo son para vos, no para mostrarlos.
    no uses otro programa por tu cuenta.
 3. **Cargar tus respuestas guardadas.** Leé los archivos de `conocimiento/` que
    correspondan y `references/redaccion.md` (y `conocimiento/_estilo.md` si existe).
-4. **Mostrarle un resumen antes de escribir nada.** Explicale qué pide cada correo y qué
-   conviene hacer, en castellano. Podés usar una tabla con encabezados claros:
+4. **Mostrar cada correo con su respuesta propuesta abajo.** Esto es lo que la persona
+   espera ver cuando pide leer o ponerse al día con los correos: **no le preguntes si
+   querés que le armes las respuestas ni le ofrezcas "armar borradores"**; leerlos ya
+   incluye proponer la respuesta de cada uno, en el chat. Por cada correo, del más nuevo
+   al más viejo, una ficha así:
 
-   | Fecha | De quién | Qué pide | Prioridad | Qué conviene hacer |
-   |---|---|---|---|---|
+   > **1 · Ana Pérez** <ana@…> · 23/11 10:42 · Asunto: Constancia de alumno regular
+   > 📎 Adjuntos: DNI.pdf · 👥 En copia: secretaria@…
+   >
+   > **Qué dice:** "Necesito la constancia de alumno regular para presentar en el trabajo,
+   > ¿cómo la pido?" (lo esencial con sus palabras; si es largo, resumido en 2-3 líneas)
+   >
+   > **Respuesta propuesta** · Para: ana@… · Asunto: Re: Constancia de alumno regular
+   > ```
+   > Hola, Ana:
+   > …
+   > Saludos,
+   > <firma>
+   > ```
+   > **Basada en:** tramites-administrativos.md › Constancia (Ámbito FRM) — y/o la respuesta
+   > que se le mandó a otra persona el 24/11 por lo mismo ("Re: Constancia").
 
-   **Siempre con fecha y ordenado por fecha** (el más nuevo arriba, como la bandeja, salvo
-   que la persona prefiera otro orden; guardalo en su perfil). Si alguien escribió varias
-   veces por lo mismo, va en una sola fila con la fecha del último y "(N correos, desde el
-   dd/mm)".
+   - **"Basada en" va siempre** y dice la verdad: la entrada de la base, la respuesta de los
+     enviados que tomaste de modelo (fecha y asunto, sin copiar datos de esa persona), o las
+     dos. Si no encontraste nada, decilo: "**Sin referencia:** no está en la base ni en los
+     enviados; la escribí con lo que pide el correo" y marcá con `[COMPLETAR: …]` cada dato
+     que no tenés, con la **pregunta concreta** y tu recomendación debajo ("❓ ¿El cursado
+     2027 empieza en marzo? En los enviados no lo encontré"). Nunca rellenes un dato.
+   - Con el estilo de quien responde (saludo, trato, firma), sacado de sus enviados.
+   - **Derivar:** la propuesta es la respuesta que deriva (a qué oficina y cómo contactarla,
+     según la base).
+   - **No hace falta responder** (un "gracias", publicidad, un aviso automático): sin
+     propuesta, una línea que diga por qué. Agrupalos al final, juntos, para que no tapen lo
+     importante.
+   - Si alguien escribió varias veces por lo mismo, una sola ficha con "(N correos, desde el
+     dd/mm)" y una sola respuesta. Si un correo ya tenía un borrador empezado, avisalo en la
+     ficha.
+   - Juntá al final las preguntas que destraban varios correos a la vez.
+   - Tené en cuenta por dentro la facultad y la modalidad de quien escribe; si la respuesta
+     cambia según eso y el correo no lo aclara, la ficha lleva la pregunta en vez de adivinar.
 
-   **No te quedes en una etiqueta.** Por cada correo que haya que contestar, buscá en los
-   enviados del buzón cómo se respondió antes lo mismo (aunque la base esté vacía) y mostrá
-   la **respuesta propuesta ya escrita**, con el estilo de quien responde (saludo, trato,
-   firma) y de dónde salió ("como se le respondió a otra persona el 24/11"). Si falta un
-   dato, hacé **la pregunta concreta** con tu recomendación ("¿El cursado 2027 empieza en
-   marzo? En los enviados no lo encontré"). Juntá las preguntas que sirven para varios
-   correos, así una respuesta destraba varios. Esto se muestra en el chat; crear el borrador
-   en el correo sigue necesitando el OK.
+   Si son muchos (más de ~8), mostrá primero un índice corto agrupado por lo que hay que
+   hacer (responder / derivar / me falta un dato / no hace falta) con su cantidad, y después
+   las fichas de a tandas de ~5, sin esperar a que te las pida.
 
-   Como resumen rápido, en "qué conviene hacer" poné, en palabras simples: **responder** (ya tengo la respuesta
-   guardada), **derivar** (esto lo resuelve otra oficina), **necesito que me digas qué
-   contestar** (no lo tengo guardado), o **no hace falta responder** (un "gracias",
-   publicidad, un aviso automático). Tené en cuenta por dentro la facultad y la modalidad
-   de quien escribe para no mezclar, aunque no se lo muestres como columna si lo confunde. Si un
-   correo ya tenía un borrador empezado, avisale. Pedile que confirme o corrija el resumen
-   antes de seguir.
-5. **Escribir los borradores.** Para los de "responder" y "derivar", armá el texto con tu
-   respuesta guardada, adaptado a lo que pidió esa persona. Para los de "necesito que me
-   digas", preguntale a la persona qué contestar y redactalo con lo que te diga. Si la
-   respuesta cambia según la facultad o la modalidad y el correo no lo aclara, preguntá.
-6. **Revisar y enviar** (ver "Antes de enviar" más abajo): le mostrás el borrador, lo deja
-   listo en el correo, y lo envía solo si ella te dice que sí para ese correo.
+   Al terminar las fichas, **una sola pregunta**: qué respuestas quiere dejar como borrador
+   en el correo, tal cual o con cambios ("decime los números, o qué cambio en cuál").
+5. **Corregir lo que pida.** Si cambia algo, mostrá la ficha de ese correo de nuevo con el
+   texto final. Lo que responda a las preguntas `❓`, usalo en todos los correos que lo
+   necesitaban.
+6. **Dejar los borradores y enviar** (ver "Antes de enviar" más abajo): crea en el correo
+   solo los borradores que nombró, y enviá solo si te dice que sí para ese correo.
 7. **Guardar lo nuevo.** Al final, ofrecé guardar como respuesta nueva lo que ella contestó
    a mano (sin datos personales), con su OK, así la próxima vez ya lo tenés.
 
@@ -427,15 +446,8 @@ Un correo enviado no se puede deshacer, y una respuesta equivocada (un requisito
 fecha, el procedimiento de otra facultad) le complica las cosas a quien escribió. Por eso
 siempre revisa la persona antes de que salga:
 
-1. Mostrá cada borrador **completo** antes de crearlo, así:
-
-   > **Escribió** (Ana Pérez, 23/11): "necesito la constancia de alumno regular…"
-   >
-   > **Respuesta propuesta** · Para: ana@… · Asunto: Re: Constancia · Fuente: tramites-administrativos.md › Constancia (Ámbito FRM)
-   > ```
-   > Hola, Ana:
-   > …
-   > ```
+1. Cada borrador se muestra **completo** antes de crearlo, en la ficha del paso 4 de la
+   opción 1 (el correo arriba, la respuesta propuesta abajo y en qué se basó).
 
 2. Creá el borrador con el conector solo con OK para ese texto.
 3. Enviá solo si la persona dijo que se envíe **ese** correo. **Un OK vale para un solo

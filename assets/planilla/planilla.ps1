@@ -14,6 +14,7 @@
 # La hoja "Respuestas guia" se arma sola desde la base (~/.correos-tup/conocimiento).
 param([string]$Datos, [string]$Salida, [switch]$ParaGoogle, [string]$Leer, [string]$Base, [switch]$Guia)
 $ErrorActionPreference = "Stop"
+try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $utf8 = New-Object System.Text.UTF8Encoding $false
 $hogar = if ($env:CORREOS_TUP_HOME) { $env:CORREOS_TUP_HOME } else { Join-Path $HOME ".correos-tup" }

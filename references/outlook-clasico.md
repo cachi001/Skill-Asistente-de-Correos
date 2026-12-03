@@ -48,11 +48,15 @@ Si el buzón es Gmail, usá el conector oficial de Gmail (`conectar-buzon.md`).
    - **excluye el Outlook nuevo**, para que quede el clásico;
    - sin Office previo instala **solo Outlook**; con un Office viejo (2016/2019) lo reemplaza
      por el actual completo, así no se pierden Word ni Excel (los correos y la cuenta quedan);
+   - con un Office actual (Microsoft 365, 2021, 2024) **no lo cambia**: respeta su versión,
+     canal, idioma, 32/64 bits y programas. Si ese Office trae Outlook (Microsoft 365) solo
+     lo suma; si no lo trae (Hogar y Estudiantes) agrega el Outlook de Microsoft 365 al lado.
+     Probado instalando de verdad en Windows limpios (`.github/workflows/probar-instalacion.yml`);
    - deja los archivos en `C:\Users\Public\correos-tup\instalador` (el instalador de
      Microsoft no puede leer carpetas privadas) y baja el paquete directo de Microsoft.
 
    Si responde `CANCELADO`, no aceptó el cartel de Windows: preguntale si quiere reintentar.
-   Si responde `NO SE INSTALO`, mirá el detalle en la carpeta `logs`. Si la cuenta no incluye
+   Si responde `NO SE INSTALO`, mirá el detalle en los `.log` que indica. Si la cuenta no incluye
    Office de escritorio (las **A1** no; las A3/A5 sí), Microsoft no deja usar el clásico con
    esa cuenta: decíselo claro.
 2. **La cuenta agregada al Outlook clásico** (login + MFA). Se hace una vez. **No le des

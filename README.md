@@ -4,7 +4,7 @@
 
 **Ayuda a responder los correos de un buzón institucional o de Gmail de la Tecnicatura Universitaria en Programación (TUP, UTN) desde Claude Code, sea cual sea su uso: lee lo que llegó, lo clasifica, aprende de cómo ya se respondió y deja las respuestas listas para revisar y enviar. También atiende buzones compartidos.**
 
-![version](https://img.shields.io/badge/versión-0.6.8-1f5fa8)
+![version](https://img.shields.io/badge/versión-0.7.0-1f5fa8)
 ![licencia](https://img.shields.io/badge/licencia-Apache--2.0-1a7f45)
 ![plataforma](https://img.shields.io/badge/Claude%20Code-terminal%20y%20escritorio-6b7684)
 
@@ -27,7 +27,8 @@ Pensada para gente **sin conocimiento técnico**: habla en castellano simple, ex
 - 🔒 **Modo solo lectura** por buzón: si un correo es solo para mirar, la skill no puede armar ni enviar nada desde ahí, aunque alguien lo pida por error.
 - 📚 **Aprende de cómo ya se respondió**: recorre los enviados una vez y después encuentra al instante cómo se contestó algo parecido.
 - ⏳ **Te muestra qué está haciendo**: pasos numerados en el chat y una ventanita con barra y tiempo restante para lo que tarda.
-- 📊 **Hace informes** del estado del correo (rápido en el chat o en PDF).
+- 📊 **Lleva una planilla de seguimiento**, con el mismo formato para todos: un resumen con gráficos, lo pendiente con los días que lleva esperando, cada correo con su estado y las respuestas guía. En **Google Sheets** si tenés el conector, o en **Excel** en tu PC si no. Si le pedís otra hoja u otro gráfico, lo arma con el mismo estilo.
+- 📄 **Hace informes** del estado del correo (rápido en el chat o en PDF).
 - 🔒 **Nunca inventa datos** y **nunca mezcla facultades**.
 
 ## 🔌 Cómo se conecta al correo
@@ -59,18 +60,24 @@ Cada entrada lleva su **Ámbito** (facultad), **Modalidad** y **Tono sugerido**.
 
 Necesitás:
 
-- **Claude Code** (terminal o app de escritorio), **Codex** u **OpenCode**, con tu sesión
-  iniciada. Gmail funciona solo desde Claude Code; el Outlook institucional, desde los tres.
+- **Claude Code** (terminal o Claude Desktop), **Codex** u **OpenCode**, con tu sesión
+  iniciada. Gmail y la planilla en Google Sheets funcionan desde Claude Code; el Outlook
+  institucional y la planilla en Excel, desde los tres.
 - **Node.js**, para el comando de instalación (`npx`).
 - Según tu correo:
-  - **Gmail**: el conector de Gmail activado. En Claude Code se activa en claude.ai, en
-    Configuración, Conectores, con la misma cuenta con la que usás Claude Code.
+  - **Gmail**: el conector de Gmail activado (ver abajo cómo).
   - **Microsoft 365**: una PC con Windows y una cuenta que incluya Office de escritorio
     (A3/A5; la A1 no). Si no tenés el **Outlook clásico** (o solo tenés el Outlook nuevo),
     la skill lo instala por vos con la herramienta oficial de Microsoft; vos solo tocás
     "Sí" en el cartel de Windows.
-- **El conector de Google Sheets** (opcional), para llevar la planilla de seguimiento de
-  correos. Sin él, la planilla queda guardada en tu computadora.
+- **Los conectores de Google Drive y Google Sheets** (opcionales, recomendados), para tener
+  la planilla en Google Sheets. Sin ellos, la planilla queda como Excel en tu computadora.
+
+**Cómo activar un conector (una sola vez):** en Claude Desktop tocá tu nombre (abajo a la
+izquierda) → **Configuración** → **Conectores**, buscá el que necesitás (Gmail, Google Drive o
+Google Sheets) y tocá **Conectar**; elegí tu cuenta de Google y aceptá. Desde el navegador es
+lo mismo en claude.ai/settings/connectors. Vale igual para la terminal y la app, con la misma
+cuenta de Claude. Si te falta alguno, la skill te avisa y te guía.
 
 ## Instalación
 
@@ -98,6 +105,16 @@ npx skills add https://github.com/cachi001/Skill-Asistente-de-Correos -g -a code
 - **OpenCode:** la primera vez te pregunta si lo dejás usar la carpeta de la skill: aceptá.
 - **Codex:** para manejar Outlook necesita el modo de acceso completo (en su modo normal
   bloquea los programas). La skill te lo explica y te pide permiso antes.
+
+**Freno de correos (opcional, recomendado si usás Gmail en Claude Code).** Un complemento
+que hace que Claude Code te pida confirmación antes de enviar, responder o reenviar por
+Gmail, y que bloquea mandar correos a la papelera o a spam. Lo controla el programa, no la
+IA. La skill te lo ofrece; si preferís instalarlo vos:
+
+```bash
+claude plugin marketplace add cachi001/Skill-Asistente-de-Correos
+claude plugin install freno-correos@correos-tup --scope user
+```
 
 Para **actualizarla** más adelante:
 
@@ -132,9 +149,12 @@ tup-asistente-correos/
 │   ├── conectar-buzon.md         # qué camino usar y cómo conectar Gmail
 │   ├── outlook-clasico.md        # modo Outlook clásico (COM): requisitos y uso
 │   ├── base-de-conocimiento.md   # armado, Ámbito, modalidad, mantenimiento
+│   ├── planilla.md               # la planilla: formato, estilo, Google Sheets o Excel
 │   └── redaccion.md              # forma y tono (incluye tono adaptativo)
 ├── assets/
 │   ├── plantilla-entrada.md      # formato de cada entrada de la base
+│   ├── planilla/
+│   │   └── planilla.ps1            # arma la planilla, siempre con el mismo formato
 │   └── outlook-clasico/          # scripts COM (ocultos)
 │       ├── revisar-equipo.ps1      # chequeo al empezar
 │       ├── instalar-outlook.ps1    # instala el Outlook clásico si falta
@@ -150,7 +170,8 @@ tup-asistente-correos/
 │       ├── leer-correo.ps1
 │       ├── crear-borrador.ps1
 │       └── enviar-borrador.ps1
-└── docs/                         # informes del proyecto (PDF)
+├── .claude-plugin/marketplace.json   # para instalar el freno de correos
+└── plugin/freno-correos/             # el freno: confirma envíos y bloquea papelera/spam
 ```
 
 ## 🧭 Decisiones de diseño
@@ -159,6 +180,7 @@ tup-asistente-correos/
 - **Base en Markdown local, no en una base de datos.** Es criterio humano: la persona la lee, valida y corrige en segundos.
 - **Ámbito por entrada.** Un trámite cambia entre facultades; marcar la facultad evita darle a alguien el procedimiento de otra sede.
 - **Borrador primero, envío después.** Crear un borrador no tiene consecuencias; enviar sí. Un OK vale por un solo correo.
+- **La planilla la arma un script, no se copia de otra.** Sale siempre igual para todos, sin depender de ningún archivo compartido, y con los datos de cada persona.
 
 ## 📄 Licencia
 

@@ -1,153 +1,189 @@
-# Planilla de seguimiento (Google Sheets)
+# Planilla de seguimiento
 
-Leé esto cuando la persona quiera llevar la planilla o pida un informe. Se arma con el
-conector de Google Sheets (para crear el archivo vacío se usa el de Google Drive). Lleva
-nombres y correos: es **privada de la persona**, no se comparte, y va separada de la base de
-respuestas (la base nunca guarda datos de personas).
+Leé esto cuando la persona quiera llevar la planilla, pida un informe o pida algo nuevo en la
+planilla (otra hoja, otro gráfico). Lleva nombres y correos: es **privada de la persona**, no
+se comparte ni se mueve sin que lo pida, y va separada de la base de respuestas.
 
-Antes de crearla, preguntá con la pregunta interactiva si la quiere y si arranca vacía o con
-los correos que ya se vieron. Nunca la compartas ni la muevas sin que lo pida.
+La planilla sale **siempre con el mismo formato** (el estándar de abajo) y con los datos de
+cada persona: sus buzones, sus temas, sus correos y sus respuestas guía. La arma el script
+`assets/planilla/planilla.ps1`; nunca se copia de otra planilla. El estándar es la base, no
+un límite: si la persona pide otra hoja, otro gráfico u otro cálculo, se hace, siguiendo la
+guía de estilo.
 
-## Dónde queda: el link siempre a mano
+## Dónde vive: Google Sheets (recomendado) o Excel en la PC
 
-- Al crearla, guardá su título, id, link y la cuenta de Google en
-  `~/.correos-tup/planilla.json`. Así la skill (y `revisar-equipo`) siempre sabe cuál es.
-- **Dá el link completo, en su propia línea**, cada vez que la creás, la actualizás o la
-  persona pregunta por ella. No lo escondas dentro de una frase:
+| | Google Sheets | Excel en la PC |
+|---|---|---|
+| Cuándo | Hay conector de Google Sheets y de Google Drive | No hay conector (Codex, OpenCode, o no lo activó) |
+| Dónde queda | Su Google Drive ("Mi unidad") | `Documentos\Correos TUP\<título>.xlsx` |
+| Pendientes | Se arma sola con fórmulas | La reescribe la skill cada vez que actualiza |
+| Se ve desde | Cualquier lado, también el celular | Esa PC (con Excel, o Excel en la web subiéndola a OneDrive) |
 
-  📊 Planilla de seguimiento:
-  https://docs.google.com/spreadsheets/d/<id>/edit
+**Si no hay conector, recomendá activarlo** (una sola vez, con su cuenta de Google) y explicá
+cómo, con la pregunta interactiva ("Activarlo ahora (Recomendado)" · "Seguir con Excel en la
+PC"). Pasos, en el chat, numerados y cortos:
 
-- Decile también dónde la encuentra sin el link: en su Google Drive ("Mi unidad"), con ese
-  título, en la cuenta de Google con la que está conectado Claude.
-- Ofrecé abrírsela en el navegador (pregunta interactiva). Si dice que sí:
-  `Start-Process "<link>"`.
+> **Para tener la planilla en Google Sheets (una sola vez):**
+> 1. En Claude Desktop tocá tu nombre (abajo a la izquierda) → **Configuración** →
+>    **Conectores**. Desde el navegador es lo mismo en claude.ai/settings/connectors.
+> 2. Buscá **Google Drive** y tocá **Conectar**. Elegí tu cuenta de Google y aceptá.
+> 3. Hacé lo mismo con **Google Sheets**.
+> 4. Volvé acá y escribime "listo".
 
-## Reglas que valen para toda la planilla
+Si elige Excel, seguí igual: la planilla queda en la PC y cuando active el conector se pasa
+a Google sin perder nada (leés el Excel con `-Leer` y lo cargás en la de Google).
 
-- **Toda hoja y toda tabla tiene título y una explicación** en palabras simples (qué muestra
-  y para qué sirve), arriba de la tabla. Nunca una tabla suelta.
-- **Lo más nuevo arriba.** En Seguimiento y en Pendientes, los correos más nuevos van
-  primero. Los correos nuevos se agregan insertando una fila debajo del encabezado (fila 5),
-  no al final.
-- **Siempre se ve de qué buzón es cada correo** (columna Buzón), porque una misma persona
-  puede atender su casilla y buzones compartidos.
-- Las opciones de las listas se ven como etiquetas de color (cada valor con su color), no
-  como texto plano.
-- Sin palabras técnicas; los mismos nombres que usa la skill en el chat.
+`~/.correos-tup/planilla.json` guarda dónde está:
+`{ "tipo": "google" | "excel", "titulo", "id", "link" (Google) o "ruta" (Excel), "cuenta", "creada" }`.
+Si dice Excel y ahora hay conector, ofrecé pasarla a Google.
 
-## Las cinco hojas, en este orden
+**Dá siempre el link o la ruta completa, en su propia línea**, cada vez que la creás, la
+actualizás o la persona pregunta por ella, y ofrecé abrírsela (pregunta interactiva; si dice
+que sí: `Start-Process "<link o ruta>"`):
+
+    📊 Planilla de seguimiento:
+    https://docs.google.com/spreadsheets/d/<id>/edit
+
+## El formato estándar: 6 hojas, en este orden
 
 | Hoja | Qué tiene | Quién la escribe |
 |---|---|---|
-| **Cómo usarla** | Para qué sirve cada hoja y qué significa cada opción (Prioridad, Revisión, Estado) | Fija |
-| **Seguimiento** | Una fila por correo, los más nuevos arriba (si alguien escribe dos veces por cosas distintas, dos filas) | La skill agrega y actualiza filas; la persona puede corregir |
-| **Pendientes** | Solo lo que está "Sin responder" o "Para revisar", los más nuevos arriba, con "Días esperando" | Sola, con fórmulas |
 | **Resumen** | Selector de buzón (Todos o uno), indicadores con su explicación, tablas por estado, tema y prioridad, y tres gráficos | Sola, con fórmulas |
-| **Opciones** | Los valores de las listas desplegables (buzones, modalidad, temas, prioridad, revisión, estado) | La persona, para sumar un tema o un buzón |
+| **Pendientes** | Lo que está "Sin responder" o "Para revisar", lo más nuevo arriba, con "Días esperando" | Sola (Google) o la skill (Excel) |
+| **Seguimiento** | Un correo por fila, lo más nuevo arriba | La skill agrega y actualiza; la persona puede corregir |
+| **Respuestas guía** | Cada pregunta de la base con su respuesta tipo, ámbito, a quién derivar, vigencia y validación | La skill, desde `~/.correos-tup/conocimiento/` |
+| **Cómo usarla** | Para qué sirve cada hoja y qué significa cada opción | Fija |
+| **Opciones** | Los valores de las listas (buzones, modalidad, temas, prioridad, revisión, estado) | La persona, para sumar un tema o un buzón |
 
-Cada hoja arranca con: fila 1 título, fila 2 explicación, fila 4 encabezados, fila 5 datos.
+Columnas de Seguimiento: Fecha · Buzón · Nombre · Correo · Facultad · Modalidad · Tema ·
+Qué pidió · Prioridad · Revisión · Estado · Respondido · Respuesta usada · Notas (más una
+columna oculta, "Días para responder", que usa el Resumen).
 
-## Columnas de Seguimiento
-
-| Fecha | Buzón | Nombre | Correo | Facultad | Modalidad | Tema | Qué pidió | Prioridad | Revisión | Estado | Respondido | Notas |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-
-- **Buzón:** a qué casilla llegó (la propia o una compartida, como Certificaciones).
+- **Buzón:** a qué casilla llegó (la propia o una compartida).
 - **Modalidad:** Presencial / Virtual / No aclara.
-- **Tema:** los temas del buzón (de `perfil.md`), en la hoja Opciones.
-- **Prioridad:** Alta / Media / Baja. Alta solo con señales claras (fecha límite, "urgente",
-  alguien molesto o que escribió varias veces). Sin señal, Media.
+- **Tema:** los temas del buzón (los de la base), en Opciones.
+- **Qué pidió:** una línea, sin DNI ni legajo. El texto completo queda en el correo.
+- **Prioridad:** Alta solo con señales claras (fecha límite, "urgente", alguien molesto o que
+  escribió varias veces); sin señal, Media; avisos, Baja.
 - **Revisión:** Rápida / Con cuidado / Te consulta (sale del tema en la base).
 - **Estado:** Sin responder / Para revisar / Enviado / Derivado / No requiere.
-- **Qué pidió:** una línea. El texto completo queda en el correo, no acá.
-- **Notas:** por ejemplo a quién se derivó, escrito como corresponda; no supongas si es una
-  persona, una oficina u otra facultad.
+- **Respuesta usada:** la pregunta de Respuestas guía que se usó (tal cual figura ahí), o
+  "Propia" si se escribió aparte. No se copia el texto de la respuesta: el que vale es el
+  del correo.
+- **Notas:** por ejemplo a quién se derivó; no supongas si es una persona, una oficina u
+  otra facultad.
 
-## Resumen
+## Guía de estilo (para todo, también lo que pida de nuevo)
 
-- Arriba, "Buzón que se muestra": una lista con Todos y cada buzón. Todas las cifras y los
-  gráficos se filtran por esa elección.
-- "Cómo viene el correo": indicador, valor y qué significa (correos registrados, sin
-  responder, para revisar, respondidos, porcentaje respondido, prioridad alta sin resolver,
-  días promedio para responder, correo sin responder más antiguo).
-- "Correos por estado", "Correos por tema" y "Correos por prioridad", cada una con título y
-  explicación.
-- Gráficos: anillo por estado, columnas por tema, barras apiladas por prioridad.
-- Todo son fórmulas sobre Seguimiento y Opciones: se actualiza solo.
+Cualquier hoja, tabla o gráfico nuevo sigue esto, así todo se ve como una sola planilla:
 
-## Cómo crearla: copiar la plantilla
+- **Fila 1 título** (Arial 16, negrita, azul `#1F5FA8`), **fila 2 explicación** corta en
+  gris itálica (`#666D7A`) que diga qué muestra y para qué sirve, **fila 4 encabezados**
+  (fondo azul `#1F5FA8`, letra blanca negrita, centrados), **datos desde la fila 5** con
+  borde gris claro (`#D9DEE5`). Nunca una tabla suelta sin título ni explicación.
+- Encabezados fijos al bajar (fila 4) en las hojas con listas largas; sin cuadrícula en las
+  hojas de lectura (Resumen, Cómo usarla).
+- **Etiquetas de color** (fondo / letra): Alta y 4+ días rojo `#F9CCCC`/`#991919`; Media,
+  Con cuidado y 2-3 días amarillo `#FFEDBF`/`#7F5900`; Baja y No requiere gris
+  `#E8EDF2`/`#4C545B`; Rápida, Enviado y hasta 1 día verde `#D3EDD8`/`#196626`;
+  Te consulta naranja `#F9D8BF`/`#8C3F0C`; Sin responder `#FFE0B2`/`#8C4C00`;
+  Para revisar `#D1E2FC`/`#194C99`; Derivado lila `#E5D8F7`/`#59338C`.
+- **Gráficos:** título en negrita, los mismos colores que las etiquetas (Sin responder
+  `#ED9933`, Para revisar `#4C8CE5`, Enviado `#33994C`, Derivado `#8C66CC`, No requiere
+  `#99A0A8`; series generales azul `#1F5FA8` y naranja `#F29933`; resueltos `#197F44`,
+  pendientes `#D84C4C`), leyenda abajo, al lado de la tabla de la que salen. Elegí el tipo
+  de gráfico que mejor muestre lo que pidió (barras, columnas, líneas para evolución en el
+  tiempo, anillo para partes de un todo).
+- Todo lo que se pueda calcular, con **fórmulas** sobre Seguimiento y Opciones (se actualiza
+  solo). En Google Sheets la configuración regional es es_AR, pero por el conector las
+  fórmulas se escriben en inglés y con coma (`COUNTIFS(...,...)`).
+- Las listas desplegables cubren solo las filas con datos (si no, aparecen flechitas en las
+  filas vacías).
+- Sin palabras técnicas; los mismos nombres que usa la skill en el chat.
+- Lo nuevo va en una hoja nueva o debajo de lo que hay, sin romper el estándar (no cambies
+  columnas de Seguimiento: el resto de la planilla depende de ellas). Si pide cambiar el
+  estándar mismo, explicale qué deja de funcionar y pedí su OK.
 
-Lo más seguro es **copiar la planilla de ejemplo** con Google Drive (`copy_file`) y borrar las
-filas de ejemplo, en vez de armarla de cero: la copia ya trae todo, incluido el estilo de
-las listas desplegables. Ese estilo ("Chip", la etiqueta redondeada) **no se puede poner con
-el conector de Sheets**: solo desde la pantalla (Datos > Validación de datos > Opciones
-avanzadas > Estilo de visualización > Chip). Si alguna vez hay que armarla de cero, ese paso
-se hace con el navegador (Playwright) y después se mira con una captura.
+## Crearla
 
-Plantilla: "Seguimiento de correos (ejemplo)", id `14_A1lpyzD2M3fnySOD44E3odw2hYcNQ-E6-9cWDfeKM`
-(si la persona no tiene acceso a ese archivo, armala de cero siguiendo esta guía).
+Antes, preguntá con la pregunta interactiva si la quiere y si arranca vacía o con los correos
+que ya se vieron. Armá el archivo de datos en la carpeta de la skill del usuario
+(`~/.correos-tup/planilla-datos.json`):
 
-Después de crearla o cambiarla, **mirala en pantalla** (navegador y captura) antes de decir
-que quedó bien: los datos pueden estar perfectos y verse mal (títulos cortados, flechitas en
-filas vacías, colores que no coinciden).
+```json
+{ "titulo": "Seguimiento de correos - <buzón principal>",
+  "buzones": ["<de buzones.json>"], "temas": ["<un título por archivo de la base>"],
+  "correos": [ { "fecha": "2026-11-27", "buzon": "", "nombre": "", "correo": "",
+                 "facultad": "", "modalidad": "", "tema": "", "pidio": "", "prioridad": "",
+                 "revision": "", "estado": "", "respondido": "", "respuesta": "", "notas": "" } ] }
+```
 
-## Formato
+Los temas son los títulos (`# Tema: ...`) de la base; si la base está vacía, los que confirmó
+la persona. Las fechas, `AAAA-MM-DD`.
 
-- Título azul (#1F5FA8) grande, explicación en gris; encabezados azules con letra blanca,
-  fijos al bajar; filtros en Seguimiento; filas alternadas en gris muy claro.
-- Etiquetas de color: Alta rojo, Media amarillo, Baja gris; Rápida verde, Con cuidado
-  amarillo, Te consulta naranja; Sin responder naranja, Para revisar celeste, Enviado verde,
-  Derivado lila, No requiere gris.
-- Configuración regional Argentina (es_AR): en las fórmulas los argumentos van con `;`.
-- Las listas desplegables cubren **solo las filas con datos** (si no, aparecen flechitas en
-  todas las filas vacías). Por eso las filas nuevas se insertan dentro de la tabla (ver
-  "Cuándo se escribe").
-- "Qué pidió" va con ajuste de texto (se ve completo) y todo centrado en vertical.
-- En Pendientes, la primera columna es **Días esperando**, para que se vea sin moverse. Se
-  lee como texto ("Hoy", "1 día", "3 días", con el formato de número
-  `[=0]"Hoy";[=1]"1 día";0" días"`) y lleva color según la demora: verde hasta 1 día,
-  amarillo 2 o 3 días, rojo 4 o más.
-- Las explicaciones de la fila 2 tienen que entrar en el ancho de la pantalla: cortas.
-- Los gráficos usan los mismos colores que las etiquetas (por ejemplo Enviado verde,
-  Sin responder naranja), no los colores automáticos.
+### En Google Sheets
 
-## Al terminar de armarla o cambiarla: contar todo
+1. Armá solo la estructura (sin correos, así el archivo es chico):
+   `planilla.ps1 -Datos <datos sin correos> -Salida <temporal>.xlsx -ParaGoogle`
+2. Pasalo a base64 (`[Convert]::ToBase64String([IO.File]::ReadAllBytes("<ruta>"))`) y
+   subilo con Google Drive `create_file`: `title` = el título, `contentMimeType` =
+   `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `base64Content` =
+   el texto, **sin** `disableConversionToGoogleType`. Google la convierte en planilla con las
+   6 hojas, colores, listas, fórmulas y gráficos.
+3. Reescribí las dos fórmulas de Pendientes (Google las trae pero no las calcula hasta que
+   se escriben de nuevo), con `update_values` en `Pendientes!A5:B5`:
+   - A5: `=IFERROR(SORT(FILTER(TODAY()-Seguimiento!A5:A,(Seguimiento!K5:K=Opciones!F5)+(Seguimiento!K5:K=Opciones!F6)),1,TRUE),"")`
+   - B5: `=IFERROR(SORT(FILTER(Seguimiento!A5:N,(Seguimiento!K5:K=Opciones!F5)+(Seguimiento!K5:K=Opciones!F6)),1,FALSE),"No hay correos pendientes")`
+4. Cargá Respuestas guía: `planilla.ps1 -Guia` devuelve las filas; escribilas con
+   `update_values` desde `'Respuestas guía'!A5`.
+5. Si arranca con correos, cargalos como en "Cuando se escribe".
+6. Guardá `planilla.json` (`tipo: google`, id, link, cuenta) y borrá el `.xlsx` temporal.
 
-Cuando la creás o le cambiás algo, explicale **todo lo que se hizo y dónde quedó**, sin
-dejar nada afuera, en este orden:
-1. El link completo, en su propia línea, y dónde está en Drive.
-2. Cada hoja: qué tiene y qué se colocó (filas, columnas, listas desplegables, colores,
-   fórmulas, gráficos).
-3. Qué revisaste y salió bien (por ejemplo: los números del Resumen coinciden).
-4. Qué se escribe solo de acá en adelante y qué puede tocar ella.
-Recién después, preguntá si quiere cambiar algo.
+### En Excel (sin conector)
+
+`planilla.ps1 -Datos ~/.correos-tup/planilla-datos.json -Salida "<Documentos>\Correos TUP\<título>.xlsx"`
+(Documentos: `[Environment]::GetFolderPath('MyDocuments')`). Arma todo de una vez, con los
+correos y las respuestas guía. Guardá `planilla.json` (`tipo: excel`, ruta).
 
 ## Cuándo se escribe: cada vez que se usa la skill
 
-No hay nada automático en segundo plano: la hoja Seguimiento se carga **cuando la persona usa
-la skill** (por ejemplo "ponete al día"). Pendientes, Resumen y Días esperando se actualizan
-solos porque son fórmulas.
+No hay nada automático en segundo plano: Seguimiento se carga **cuando la persona usa la
+skill** (por ejemplo "ponete al día"). Al ponerse al día con planilla:
 
-Al ponerse al día con planilla (`~/.correos-tup/planilla.json` existe):
-1. Corré `ponerse-al-dia -Incluir respondidos` (solo lee; no marca nada). Los ya contestados
-   desde Outlook vienen como `[respondido el dd/mm/aaaa]`: esa es la fecha de Respondido.
-2. Leé Seguimiento (`get_values` de A4:M) y quedate solo con los correos que **no están**
-   (mismo correo y mismo "Qué pidió", o misma persona y misma fecha). Los que ya están y
-   cambiaron de estado (por ejemplo ahora respondidos), actualizá Estado, Respondido y Notas.
-3. Insertá las filas nuevas **dentro** de la tabla (`insertDimension` desde la fila 6,
-   `inheritFromBefore: true`): así heredan las listas con estilo chip y los colores.
-4. Escribí los datos y ordená la tabla por Fecha, del más nuevo al más viejo (`sortRange`
-   sobre A5:M hasta la última fila, columna A descendente).
-5. Clasificá cada fila: Tema, Prioridad, Revisión y Estado (respondido → Enviado; un
-   "gracias" o un aviso → No requiere; el resto → Sin responder, o Para revisar si ya armaste
-   la respuesta). Escribí "Qué pidió" en una línea, sin DNI ni legajo.
-6. Miralo en pantalla y contale a la persona qué se cargó, con el link.
+1. Traé los correos con `ponerse-al-dia -Incluir respondidos` (solo lee). Los ya contestados
+   vienen como `[respondido el dd/mm/aaaa]`: esa es la fecha de Respondido. En Gmail, buscá
+   los hilos del período y fijate si tienen respuesta enviada.
+2. Leé lo que ya está: en Google, `get_values` de `Seguimiento!A4:N`; en Excel,
+   `planilla.ps1 -Leer "<ruta>"`. Quedate con los correos que **no están** (mismo correo y
+   mismo "Qué pidió", o misma persona y misma fecha). A los que ya están y cambiaron (por
+   ejemplo ahora respondidos), actualizales Estado, Respondido, Respuesta usada y Notas. Lo
+   que corrigió la persona a mano se respeta.
+3. Clasificá cada correo nuevo (Tema, Prioridad, Revisión, Estado: respondido → Enviado; un
+   "gracias" o un aviso → No requiere; el resto → Sin responder, o Para revisar si ya
+   armaste la respuesta) y escribí "Qué pidió" en una línea.
+4. Escribí:
+   - **Google:** insertá las filas nuevas **dentro** de la tabla (`insertDimension` desde la
+     fila 6, `inheritFromBefore: true`, así heredan listas y colores), escribí los datos y
+     ordená por Fecha del más nuevo al más viejo (`sortRange` sobre `A5:N` hasta la última
+     fila, columna A descendente). Si es la primera carga, escribí desde la fila 5.
+   - **Excel:** sumá los correos al JSON que devolvió `-Leer` (las columnas que tocó la
+     persona quedan como estaban), guardalo en `planilla-datos.json` y volvé a correr
+     `planilla.ps1 -Datos ... -Salida "<misma ruta>"`. Si dice que está abierta, pedile que
+     cierre Excel y reintentá.
+5. Si la base de respuestas cambió desde la última vez, actualizá Respuestas guía (en Google
+   borrá desde la fila 5 y escribí lo que devuelve `-Guia`; en Excel se rehace sola).
+6. Contale a la persona qué se cargó, con el link o la ruta.
 
-Al enviar o derivar: se actualizan Estado, Respondido y Notas de esa fila. Nunca se borran
-filas.
+Al enviar o derivar: se actualizan Estado, Respondido, Respuesta usada y Notas de esa fila.
+Nunca se borran filas.
 
-Probado el 27/11/2026 con Tec Programacion (35 correos reales de 3 días, en solo lectura:
-35 sin leer antes y después): "Seguimiento de correos - Tec Programacion".
+## Al terminar de crearla o cambiarla: contar todo
 
-Ejemplo armado y probado (con datos inventados): "Seguimiento de correos (ejemplo)", 27/11/2026.
+Explicale **todo lo que se hizo y dónde quedó**, en este orden:
+1. El link o la ruta completa, en su propia línea, y dónde la encuentra sin el link.
+2. Cada hoja: qué tiene y qué se cargó.
+3. Qué revisaste y salió bien (por ejemplo: los números del Resumen coinciden con
+   Seguimiento; lo verificás leyendo los valores con el conector o con `-Leer`).
+4. Qué se escribe solo de acá en adelante y qué puede tocar ella (Opciones, Notas, corregir
+   cualquier celda).
+Recién después, preguntá si quiere cambiar o agregar algo.

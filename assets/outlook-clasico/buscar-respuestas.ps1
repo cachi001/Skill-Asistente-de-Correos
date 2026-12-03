@@ -1,7 +1,7 @@
 # buscar-respuestas.ps1 - Busca en el indice de enviados (indexar-enviados.ps1) como se respondio
 # antes algo parecido. Instantaneo: no abre Outlook ni lee el correo.
 #
-#   ... buscar-respuestas.ps1 -Buzon "Tec Programacion" -Texto "fecha de pago de la cuota" [-Max 3]
+#   ... buscar-respuestas.ps1 -Buzon "<nombre del buzon>" -Texto "fecha de pago de la cuota" [-Max 3]
 #
 # Devuelve las respuestas y los avisos que mas se parecen, con su fecha (la mas nueva gana si empatan).
 param(

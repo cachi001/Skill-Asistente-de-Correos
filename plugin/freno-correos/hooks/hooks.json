@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*[Gg]mail.*__(send_message|send_draft|reply|reply_all|forward)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/freno.ps1\" -Accion preguntar",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*[Gg]mail.*__(trash_message|trash_thread|mark_message_spam|mark_thread_spam|delete_label)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/freno.ps1\" -Accion bloquear",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

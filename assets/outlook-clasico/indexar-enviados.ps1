@@ -2,7 +2,7 @@
 # "que se pregunto / que se respondio", para armar respuestas al instante sin volver a buscar.
 # SOLO LEE el correo. El indice queda en la computadora (~/.correos-tup/indice/), no en la skill.
 #
-#   ... indexar-enviados.ps1 -Buzon "Tec Programacion" [-Dias 180]
+#   ... indexar-enviados.ps1 -Buzon "<nombre del buzon>" [-Dias 180]
 #
 # - Respuestas a una o pocas personas -> "respuestas" (con la pregunta citada, si la hay).
 # - Envios a muchas personas (avisos)  -> "avisos" (suelen traer fechas, lugares y requisitos).

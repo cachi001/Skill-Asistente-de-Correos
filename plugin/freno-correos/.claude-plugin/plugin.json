@@ -1,0 +1,7 @@
+{
+  "name": "freno-correos",
+  "version": "1.0.0",
+  "description": "Freno de seguridad para el correo: pide confirmación antes de enviar, responder o reenviar por Gmail y bloquea mandar correos a la papelera o a spam.",
+  "author": { "name": "cachi001" },
+  "license": "Apache-2.0"
+}

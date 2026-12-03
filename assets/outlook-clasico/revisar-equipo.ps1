@@ -59,7 +59,12 @@ $idx = @(Get-ChildItem (Carpeta-Datos "indice") -Filter *.json -ErrorAction Sile
 foreach ($i in $idx) { Write-Output ("[OK]    Indice de enviados: {0} (al {1:dd/MM/yyyy})" -f $i.BaseName, $i.LastWriteTime) }
 if (-not $idx) { Linea $false "Indice de enviados" "se arma una vez con indexar-enviados.ps1 (barra de progreso)" }
 $pl = Leer-Json (Join-Path (Carpeta-Datos) "planilla.json")
-if ($pl -and $pl.link) { Write-Output ("[OK]    Planilla de seguimiento: {0}" -f $pl.titulo); Write-Output ("          {0}" -f $pl.link) }
-else { Linea $false "Planilla de seguimiento" "se crea en Google Sheets si la persona la quiere (references/planilla.md)" }
+if ($pl -and $pl.link) { Write-Output ("[OK]    Planilla de seguimiento (Google Sheets): {0}" -f $pl.titulo); Write-Output ("          {0}" -f $pl.link) }
+elseif ($pl -and $pl.ruta) {
+  $hay = Test-Path $pl.ruta
+  Linea $hay ("Planilla de seguimiento (Excel en la PC): {0}" -f $pl.titulo) $(if ($hay) { "" } else { "no esta en $($pl.ruta): se movio o se borro" })
+  if ($hay) { Write-Output ("          {0}" -f $pl.ruta) }
+}
+else { Linea $false "Planilla de seguimiento" "se crea si la persona la quiere: Google Sheets con el conector, o Excel en la PC (references/planilla.md)" }
 Write-Output ("=" * 70)
 Write-Output "Google Sheets y Gmail los revisa Claude (son conectores, no se ven desde aca)."

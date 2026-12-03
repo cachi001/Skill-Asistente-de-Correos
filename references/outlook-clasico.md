@@ -41,17 +41,15 @@ Si el buzón es Gmail, usá el conector oficial de Gmail (`conectar-buzon.md`).
         Después vas a ver la ventana de Microsoft instalando, con su barra. No hace falta
         que hagas nada más; te aviso cuando termine."
 
-   Es la misma instalación que probamos y funcionó (informe en `docs/`, sección 5): la
-   herramienta oficial de Microsoft con Microsoft 365 Apps, que se activa con la cuenta
-   institucional (A3). El script:
+   Usa la herramienta oficial de Microsoft con Microsoft 365 Apps, que se activa con la cuenta
+   institucional (A3 o A5). El script:
    - baja el instalador oficial (con barra) y comprueba que tenga la firma de Microsoft;
    - **excluye el Outlook nuevo**, para que quede el clásico;
    - sin Office previo instala **solo Outlook**; con un Office viejo (2016/2019) lo reemplaza
      por el actual completo, así no se pierden Word ni Excel (los correos y la cuenta quedan);
    - con un Office actual (Microsoft 365, 2021, 2024) **no lo cambia**: respeta su versión,
      canal, idioma, 32/64 bits y programas. Si ese Office trae Outlook (Microsoft 365) solo
-     lo suma; si no lo trae (Hogar y Estudiantes) agrega el Outlook de Microsoft 365 al lado.
-     Probado instalando de verdad en Windows limpios (`.github/workflows/probar-instalacion.yml`);
+     lo suma; si no lo trae (Hogar y Estudiantes) agrega el Outlook de Microsoft 365 al lado;
    - deja los archivos en `C:\Users\Public\correos-tup\instalador` (el instalador de
      Microsoft no puede leer carpetas privadas) y baja el paquete directo de Microsoft.
 
@@ -101,7 +99,7 @@ El `-Numero` es el que devuelve el listado (orden: más nuevos primero).
   (ver Requisitos, paso 1). Instalar va siempre en segundo plano y con el OK de la persona.
 
 - **Ponerse al día (lo recomendado, una sola pasada):**
-  `... ponerse-al-dia.ps1 -Buzon "Tec Programacion" [-Dias 14] [-SoloNuevos] [-Largo 700]`
+  `... ponerse-al-dia.ps1 -Buzon "<nombre del buzón>" [-Dias 14] [-SoloNuevos] [-Largo 700]`
   Trae lo que **nadie respondió** (se fija si el correo ya se respondió o reenvió desde Outlook,
   por cualquiera que use el buzón), agrupa por persona y tema ("4 correos, desde el 24/11"),
   ordena por fecha y trae el texto sin el historial. Cada fila tiene su `numero` para leer o
@@ -121,7 +119,6 @@ El `-Numero` es el que devuelve el listado (orden: más nuevos primero).
   - Correo nuevo: `... crear-borrador.ps1 -Para "x@..." -Asunto "..." -CuerpoArchivo "..."`
   - Con adjuntos: agregar `-Adjunto "C:\ruta\archivo1.pdf;C:\ruta\imagen.png"` (una o varias rutas, separadas por `;`).
   Para textos largos conviene `-CuerpoArchivo` (ruta a un .txt) en vez de `-Cuerpo`.
-  (Probado en vivo: envío a la propia casilla con imagen adjunta; llegó en ~7 s con el adjunto OK.)
 
   Devuelve un **CÓDIGO DE ENVÍO** de 4 números, de un solo uso, para ese borrador.
 
@@ -136,11 +133,11 @@ El `-Numero` es el que devuelve el listado (orden: más nuevos primero).
   "BLOQUEADO"). Se guarda en `~/.correos-tup/buzones.json`.
 
 - **Cómo se respondió antes:**
-  `... indexar-enviados.ps1 -Buzon "Tec Programacion" [-Dias 180]` recorre los Enviados una vez y
+  `... indexar-enviados.ps1 -Buzon "<nombre del buzón>" [-Dias 180]` recorre los Enviados una vez y
   guarda en `~/.correos-tup/indice/` cada respuesta con la pregunta que contestaba, y aparte los
   avisos masivos (traen fechas y requisitos). Tapa DNI, legajos, teléfonos y correos. Las veces
   siguientes solo suma lo nuevo. También dice quién firma más (para copiar el estilo).
-  `... buscar-respuestas.ps1 -Buzon "Tec Programacion" -Texto "fecha pago cuota"` busca ahí al
+  `... buscar-respuestas.ps1 -Buzon "<nombre del buzón>" -Texto "fecha pago cuota"` busca ahí al
   instante, sin abrir Outlook, y devuelve las más parecidas con su fecha.
 
 - **Esperar a que baje una cuenta nueva:**

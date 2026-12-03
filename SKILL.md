@@ -9,11 +9,12 @@ description: >-
   (terminal o app de escritorio). Lee los correos sin responder, los clasifica por tema
   según el uso que la persona le da al buzón, aprende de cómo ya se respondió en los
   enviados y deja respuestas como borradores a partir de una base de conocimiento que la
-  persona valida; envía solo con OK por correo. Revisa si hay acceso a Google Sheets para
-  la planilla. Usala cuando digan "respondé los correos", "qué tengo sin contestar en el
-  mail", "ponete al día con el correo", "armá las respuestas", "conectá mi correo
-  institucional", "conectá mi Gmail", "armemos las respuestas tipo", aunque no nombren la
-  skill. NO la uses para mensajes privados o foros del campus Moodle (tup-campus-navigator).
+  persona valida; envía solo con OK por correo. Lleva una planilla de seguimiento (Google
+  Sheets o Excel) con lo pendiente, un resumen con gráficos y las respuestas guía. Usala
+  cuando digan "respondé los correos", "qué tengo sin contestar en el mail", "ponete al día
+  con el correo", "armá las respuestas", "conectá mi correo institucional", "conectá mi
+  Gmail", "armemos las respuestas tipo", "armame la planilla de los correos", aunque no
+  nombren la skill. NO la uses para mensajes privados o foros del campus Moodle (tup-campus-navigator).
 license: Apache-2.0
 ---
 
@@ -88,14 +89,33 @@ sigue, no es opcional.
 ## En qué programa estás: Claude Code, Codex u OpenCode
 
 La skill funciona en los tres. Fijate en cuál estás (por las herramientas que tenés) y
-ajustá estas tres cosas:
+ajustá esto:
 
-| | Claude Code | OpenCode | Codex |
+| | Claude Code (terminal o Claude Desktop) | OpenCode | Codex |
 |---|---|---|---|
 | Carpeta de la skill | `~/.claude/skills/tup-asistente-correos` | `~/.agents/skills/tup-asistente-correos` | `~/.agents/skills/tup-asistente-correos` |
 | Preguntas interactivas | `AskUserQuestion` | `question` | `request_user_input` |
-| Gmail | conector de Gmail de Claude | no hay conector: solo Outlook clásico | no hay conector: solo Outlook clásico |
+| Correo institucional (Microsoft) | Outlook clásico | Outlook clásico | Outlook clásico |
+| Gmail | conector de Gmail de Claude | no se puede | por ahora no (solo Outlook clásico) |
+| Planilla | Google Sheets con los conectores de Google Drive y Google Sheets; si no están, Excel en la PC | Excel en la PC | Excel en la PC |
 | Permisos | aceptar cuando pregunta | aceptar el acceso a la carpeta de la skill | acceso completo (ver abajo) |
+
+Los conectores de Claude (Gmail, Google Drive, Google Sheets) son de la cuenta de la persona:
+se activan una vez en Claude Desktop (Configuración → Conectores) o en
+claude.ai/settings/connectors, y sirven igual en la terminal y en la app. La skill no los
+puede instalar por su cuenta: si faltan, explicale los pasos (`references/conectar-buzon.md`
+para Gmail, `references/planilla.md` para Google Sheets).
+
+**Freno de correos (solo Claude Code, recomendado con Gmail).** Es un complemento chico que
+hace que Claude Code le pida confirmación a la persona antes de enviar, responder o reenviar
+por Gmail, y que bloquee mandar correos a la papelera o a spam. Lo hace el programa, no la
+IA, así que no se puede saltear. Fijate si está con `claude plugin list` (aparece
+`freno-correos`). Si usa Gmail y no está, explicale para qué sirve y ofrecelo con la pregunta
+interactiva ("Instalarlo (Recomendado)" · "Ahora no"). Con su sí:
+`claude plugin marketplace add cachi001/Skill-Asistente-de-Correos` y después
+`claude plugin install freno-correos@correos-tup --scope user`. Queda activo desde la
+próxima vez que abra Claude Code. Cuando aparezca la confirmación, que acepte solo si le dio
+el OK a ese correo. En Outlook no hace falta: cada borrador ya tiene su código de envío.
 
 Si la herramienta de preguntas no está disponible en ese momento, preguntá con una lista
 numerada.
@@ -106,7 +126,7 @@ numerada.
   puedo conectarme a Gmail; desde Claude Code sí". No intentes otra forma.
 - **OpenCode** pide permiso para entrar a la carpeta de la skill (está fuera del proyecto).
   Avisale antes: "Te va a preguntar si me dejás usar la carpeta de la skill: aceptá".
-- **Codex** en su modo normal bloquea los scripts (probado: "blocked by policy"). Para usar
+- **Codex** en su modo normal bloquea los scripts (aparece "blocked by policy"). Para usar
   Outlook hace falta el modo de acceso completo. Explicale qué significa (Codex puede correr
   programas en la computadora, siempre bajo las reglas de esta skill) y pedile permiso con la
   pregunta interactiva antes de que lo active.
@@ -179,8 +199,8 @@ clasificar por facultad y modalidad, la compuerta de envío— es igual.
 
 ## La primera vez: conocer a la persona y para qué es el buzón
 
-No encasilles la skill. Un buzón puede ser de consultas de alumnos (como Tec Programacion),
-de trámites internos entre oficinas (como Coordinación), o una mezcla. Antes del primer
+No encasilles la skill. Un buzón puede ser de consultas de alumnos,
+de trámites internos entre oficinas, o una mezcla. Antes del primer
 "ponerse al día", y cada vez que cambie de buzón, preguntale con la pregunta interactiva
 (ver "Cómo preguntar" abajo), recomendando la opción que se vea en los correos que llegaron:
 
@@ -220,18 +240,20 @@ numerada en el chat.
 si un correo ya se respondió por otro lado o qué quiso decir, preguntale en una frase en vez
 de suponer. Mejor una pregunta corta que una respuesta equivocada.
 
-### Revisar si hay acceso a Google Sheets
+### La planilla de seguimiento: Google Sheets o Excel
 
-La planilla de seguimiento de correos vive en Google Sheets. Al arrancar, fijate si tenés
-tools para escribir en una planilla de Google (un conector o MCP de Google Sheets que pueda
-agregar filas y editar celdas). El conector de Google Drive solo no alcanza: crea archivos
-pero no edita celdas.
-- **Hay acceso** → decile "Tengo acceso a Google Sheets, puedo llevar la planilla de los
-  correos" y preguntale si quiere usarla. Cómo es (hojas Seguimiento, Pendientes, Resumen con
-  gráficos y Listas; columnas y colores) está en `references/planilla.md`.
-- **No hay** → decile en simple que por ahora la planilla queda guardada en la computadora y
-  que para tenerla en Google Sheets hay que conectarlo una vez. No lo des por hecho ni
-  inventes que se guardó.
+La planilla sale siempre con el mismo formato (Resumen con gráficos, Pendientes,
+Seguimiento, Respuestas guía, Cómo usarla y Opciones) y con los datos de la persona; la arma
+`assets/planilla/planilla.ps1`. Todo está en `references/planilla.md`. Al arrancar, fijate
+si tenés los conectores de **Google Drive** (para crearla) y **Google Sheets** (para
+escribirla):
+- **Están los dos** → "Puedo llevarte una planilla en Google Sheets con todos los correos,
+  lo pendiente y un resumen con gráficos." Preguntale si la quiere.
+- **Falta alguno** → la planilla queda como Excel en su PC, y le recomendás activar el
+  conector, con los pasos simples de `references/planilla.md` (una sola vez). Que elija con
+  la pregunta interactiva: "Activarlo ahora (Recomendado)" · "Seguir con Excel en la PC".
+- Si ya tiene planilla (`~/.correos-tup/planilla.json`), usá esa; no armes otra.
+No digas que se guardó algo que no se guardó.
 
 ---
 

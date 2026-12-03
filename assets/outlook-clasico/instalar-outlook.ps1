@@ -1,6 +1,5 @@
 # instalar-outlook.ps1 - Instala el Outlook CLASICO (el que la skill maneja) con la herramienta
-# oficial de Microsoft (Office Deployment Tool). Es la misma instalacion que se probo y funciono
-# el 25/11/2026 (ver docs/Investigacion-y-Solucion-Correos-TUP.pdf, seccion 5):
+# oficial de Microsoft (Office Deployment Tool):
 #   - Producto Microsoft 365 Apps (O365ProPlusRetail), se activa con la cuenta institucional (A3).
 #   - Excluye el Outlook NUEVO (OutlookForWindows): si no, queda el nuevo por defecto.
 #   - Si la PC tiene un Office viejo (2016/2019 MSI) lo reemplaza (RemoveMSI) por el actual
@@ -33,7 +32,7 @@ $hayOfficeViejo = $msi.Count -gt 0
 
 # Office actual ("Hacer clic y ejecutar": Microsoft 365, 2019, 2021, 2024). Se RESPETA tal cual:
 # misma version y canal, mismos idiomas, mismos 32/64 bits y mismos programas; solo se suma Outlook.
-# (Probado en GitHub Actions el 02/12/2026: ver .github/workflows/probar-instalacion.yml.)
+
 $c2r = try { Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction Stop } catch { $null }
 $productos = @(if ($c2r -and $c2r.ProductReleaseIds) { ([string]$c2r.ProductReleaseIds) -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ } })
 # Productos que traen Outlook (Microsoft 365 Apps/Empresa/Personal/Familia, Professional, Standard,
@@ -63,7 +62,7 @@ function Riesgos {
     $r += "Se DESINSTALA el Office que tiene ahora: " + ($msi -join ", ") + ". Se reemplaza por el Office actual (Outlook clasico, Word, Excel, PowerPoint, Access, Publisher, OneNote). Si alguno de la lista no esta en el Office actual (por ejemplo Visio o Project), se pierde."
     $r += "El Office nuevo se activa con la cuenta institucional, no con la clave del Office viejo. Si deja de tener esa cuenta (por ejemplo, deja de trabajar o estudiar ahi), se queda sin Office."
     $r += "Si la cuenta no incluye Office de escritorio (las A1 no; las A3 y A5 si), el Office viejo se saca igual y el nuevo no se puede activar: se quedaria sin Office que funcione. Confirmar la licencia antes."
-    $r += "Los correos, la cuenta de Outlook y los documentos NO se borran (en la prueba del 25/11 quedaron todos)."
+    $r += "Los correos, la cuenta de Outlook y los documentos NO se borran."
   } elseif ($modo -eq "sumar") {
     $r += "Se le suma Outlook clasico al Office que ya tiene ($conOutlook). Queda igual todo lo demas: los mismos programas, la misma version, el mismo idioma. No se agregan otros programas."
     $r += "Usa la licencia de ese Office: si ya lo usa activado, Outlook queda activado igual."
@@ -167,7 +166,7 @@ if ($c2r) {
   $atrAdd = "OfficeClientEdition=""$bits"" Version=""MatchInstalled""" + $(if ($canal) { " Channel=""$canal""" } else { "" })
   # MatchInstalled solo sirve para un producto que YA esta (sumar). Para uno nuevo (al lado,
   # reemplazar) Microsoft lo ignora sin error ("has no full-product culture to add, ignoring
-  # the add": probado en GitHub Actions con Hogar y Estudiantes), asi que va el idioma que ya tiene.
+  # the add"), asi que va el idioma que ya tiene.
   $culturas = @(([string]$c2r.ClientCulture) -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^[a-z]{2}-[a-z]{2}$' })
   $idioma = if ($modo -eq "sumar") { "MatchInstalled" } elseif ($culturas) { $culturas[0] } else { "es-es" }
 } else {

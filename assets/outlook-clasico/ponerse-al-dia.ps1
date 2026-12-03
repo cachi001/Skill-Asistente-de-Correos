@@ -5,7 +5,7 @@
 # Cada fila trae "numero N": es el del correo mas nuevo de ese grupo, el mismo que usan
 # leer-correo.ps1 y crear-borrador.ps1 -Numero (con el mismo -Buzon).
 #
-#   ... ponerse-al-dia.ps1 -Buzon "Tec Programacion" [-Dias 14] [-Incluir respondidos] [-Largo 700] [-SoloNuevos]
+#   ... ponerse-al-dia.ps1 -Buzon "<nombre del buzon>" [-Dias 14] [-Incluir respondidos] [-Largo 700] [-SoloNuevos]
 #
 #  -SoloNuevos : solo lo que llego desde la ultima vez que se corrio para ese buzon.
 #  -Incluir respondidos : muestra tambien los ya respondidos desde Outlook (marcados).

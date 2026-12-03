@@ -1,0 +1,11 @@
+{
+  "name": "correos-tup",
+  "owner": { "name": "cachi001" },
+  "plugins": [
+    {
+      "name": "freno-correos",
+      "source": "./plugin/freno-correos",
+      "description": "Freno de seguridad para el correo: pide confirmación antes de enviar, responder o reenviar por Gmail y bloquea mandar correos a la papelera o a spam."
+    }
+  ]
+}

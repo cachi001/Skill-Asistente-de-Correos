@@ -27,6 +27,8 @@ como el correo que llegó, no siempre igual. Mirá estas señales en el correo r
   mensaje corto (de un alumno, un colega o quien sea), a veces un emoji. Respondé en **voseo**, cercano, "Hola, [nombre]".
 - **Neutro / no está claro** → tratá de **usted** por defecto (es más seguro no pasarse de
   confianza), pero sin acartonar.
+- **Emojis, nunca en el correo**, aunque el que llega los traiga: la respuesta sale del buzón
+  institucional. (En el chat con la persona que usa la skill sí se usan los de estado.)
 
 El **contenido** de la respuesta sale igual de la base (no cambia el dato); lo que se adapta
 es la **forma**: el saludo, el trato (vos/usted), el cierre y el nivel de cercanía. Si una

@@ -7,12 +7,13 @@ param([ValidateSet("preguntar", "bloquear")][string]$Accion = "preguntar")
 $entrada = try { $txt = [Console]::In.ReadToEnd(); if ($txt) { $txt.Trim([char]0xFEFF) | ConvertFrom-Json } } catch { $null }
 $herramienta = if ($entrada) { [string]$entrada.tool_name } else { "" }
 $que = switch -Regex ($herramienta) {
-  'send_message|send_draft' { "ENVIAR un correo" }
-  'reply' { "RESPONDER un correo (sale enseguida)" }
-  'forward' { "REENVIAR un correo" }
-  'trash' { "mandar correos a la PAPELERA" }
-  'spam' { "marcar correos como SPAM" }
-  'delete_label' { "BORRAR una etiqueta de Gmail" }
+  'send_message|send_draft' { "ENVIAR un correo"; break }
+  'reply' { "RESPONDER un correo (sale enseguida)"; break }
+  'forward' { "REENVIAR un correo"; break }
+  'trash' { "mandar correos a la PAPELERA"; break }
+  'spam' { "marcar correos como SPAM"; break }
+  'delete_label' { "BORRAR una etiqueta de Gmail"; break }
+  'label' { "CAMBIAR las etiquetas de un correo (puede sacarlo de la bandeja de entrada)"; break }
   default { "hacer un cambio en el correo" }
 }
 $para = ""

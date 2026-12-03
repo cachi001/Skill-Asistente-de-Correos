@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__.*[Gg]mail.*__(send_message|send_draft|reply|reply_all|forward)$",
+        "matcher": "mcp__.*[Gg]mail.*__(send_message|send_draft|reply|reply_all|forward|label_message|label_thread|unlabel_message|unlabel_thread|update_message_labels)$",
         "hooks": [
           {
             "type": "command",

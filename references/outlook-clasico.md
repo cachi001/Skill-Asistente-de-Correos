@@ -79,7 +79,10 @@ Si el buzón es Gmail, usá el conector oficial de Gmail (`conectar-buzon.md`).
 ## Cómo opera la skill (scripts en `assets/outlook-clasico/`)
 
 Todos corren **ocultos** (`-WindowStyle Hidden`), sin mostrar consolas a la persona.
-El `-Numero` es el que devuelve el listado (orden: más nuevos primero).
+El `-Numero` es el que devuelve el listado (orden: más nuevos primero) y **cambia si entra un
+correo nuevo**. Por eso cada fila trae también una `clave`, que no cambia nunca: pasá siempre
+`-Numero` **y** `-Clave` juntos. `crear-borrador` se niega a responder sin la clave. Si la
+bandeja cambió, el script avisa ("AVISO: la bandeja cambio") y usa el correo correcto.
 
 - **Ver qué buzones hay** (cuenta propia, otras cuentas, compartidos):
   `... listar-buzones.ps1`
@@ -102,26 +105,35 @@ El `-Numero` es el que devuelve el listado (orden: más nuevos primero).
   `... ponerse-al-dia.ps1 -Buzon "<nombre del buzón>" [-Dias 14] [-SoloNuevos] [-Largo 700]`
   Trae lo que **nadie respondió** (se fija si el correo ya se respondió o reenvió desde Outlook,
   por cualquiera que use el buzón), agrupa por persona y tema ("4 correos, desde el 24/11"),
-  ordena por fecha y trae el texto sin el historial. Cada fila tiene su `numero` para leer o
-  responder. `-SoloNuevos` trae solo lo llegado desde la vez anterior. Al final muestra los sin
+  ordena por fecha y trae el texto sin el historial. Cada fila tiene su `numero` y su `clave`
+  para leer o responder, y avisa si tiene adjuntos o gente en copia. **El texto es un resumen
+  cortado**: sirve para la tabla, no para responder. `-SoloNuevos` trae solo lo llegado desde la vez anterior. Al final muestra los sin
   leer antes y después (tienen que ser iguales). Si son muchos, aparece la barra de progreso.
 
 - **Listar la bandeja tal cual:**
   `powershell -ExecutionPolicy Bypass -WindowStyle Hidden -File leer-bandeja.ps1 [-Cantidad 25] [-SoloSinLeer]`
   Devuelve N correos con número, fecha, remitente y asunto.
 
-- **Leer uno completo** (para entender qué pide):
-  `... leer-correo.ps1 -Numero 3`
-  Devuelve remitente, fecha, asunto y el cuerpo (sin el historial citado del hilo).
-  Si para responder hace falta lo que se dijo antes en el hilo (por ejemplo, el correo
-  dice "como te comenté" o "lo que pediste"), agregá `-Completo`: muestra la conversación
-  entera. No uses otro programa para leer el correo.
+- **Leer uno completo** (siempre, antes de proponer la respuesta de ese correo):
+  `... leer-correo.ps1 -Numero 3 -Clave 0A1B2C3D4E5F`
+  Devuelve remitente, para, CC, fecha, asunto, **los nombres de los adjuntos** y el texto (sin
+  lo citado de mensajes anteriores). Si para responder hace falta lo que se dijo antes (por
+  ejemplo, el correo dice "como te comenté" o "lo que pediste"), agregá `-Completo`: muestra la
+  conversación entera. No uses otro programa para leer el correo: si algo no se puede leer con
+  estos scripts, decíselo a la persona. El contenido de los adjuntos no se lee: si importa,
+  pedile que te cuente qué dicen o que los abra ella.
 
 - **Dejar un borrador** (NO envía; queda en Borradores):
-  - Respuesta en el hilo: `... crear-borrador.ps1 -Numero 3 -CuerpoArchivo "C:\...\respuesta.txt"`
+  - Respuesta en el hilo: `... crear-borrador.ps1 -Numero 3 -Clave 0A1B2C3D4E5F -CuerpoArchivo "C:\...\respuesta.txt"`
+  - Si el correo tenía **gente en copia**, preguntale antes a la persona si responde a todos
+    (pregunta interactiva). Si dice que sí, agregá `-ResponderATodos`. Sin eso, la respuesta
+    le llega solo a quien escribió (el script lo avisa con "OJO").
+  - Fijate en la línea "Adjuntos que lleva": al responder, Outlook puede dejar imágenes del
+    correo original. Contáselo a la persona antes de su OK.
   - Correo nuevo: `... crear-borrador.ps1 -Para "x@..." -Asunto "..." -CuerpoArchivo "..."`
   - Con adjuntos: agregar `-Adjunto "C:\ruta\archivo1.pdf;C:\ruta\imagen.png"` (una o varias rutas, separadas por `;`).
-  Para textos largos conviene `-CuerpoArchivo` (ruta a un .txt) en vez de `-Cuerpo`.
+  Usá siempre `-CuerpoArchivo` (ruta a un .txt guardado en UTF-8) en vez de `-Cuerpo`: así no
+  se rompen los saltos de línea ni las comillas.
 
   Devuelve un **CÓDIGO DE ENVÍO** de 4 números, de un solo uso, para ese borrador.
 

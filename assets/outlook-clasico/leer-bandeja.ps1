@@ -28,7 +28,7 @@ foreach ($m in $items) {
   $de = $m.SenderName; if (-not $de) { $de = "(sin remitente)" }
   if ($de.Length -gt 26) { $de = $de.Substring(0,24) + ".." }
   $marca = if ($m.UnRead) { "*" } else { " " }
-  Write-Output ("{0,3}. [{1}] {2:dd/MM HH:mm}  {3,-26}  {4}" -f $n, $marca, $m.ReceivedTime, $de, $m.Subject)
+  Write-Output ("{0,3}. [{1}] {2:dd/MM HH:mm}  {3,-26}  {4}  (clave {5})" -f $n, $marca, $m.ReceivedTime, $de, $m.Subject, (Clave-DeCorreo $m))
 }
 Write-Output ("=" * 70)
-Write-Output "(* = sin leer)  ver uno: leer-correo.ps1 -Numero <n> (con el mismo -Buzon)"
+Write-Output "(* = sin leer)  ver uno: leer-correo.ps1 -Numero <n> -Clave <clave> (con el mismo -Buzon)"

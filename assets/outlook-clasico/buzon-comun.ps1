@@ -2,6 +2,9 @@
 # Un "buzon" es cualquier carpeta raiz del Outlook: la cuenta propia, otra cuenta agregada
 # o un buzon compartido (Certificaciones, Protocolo...). Se elige con -Buzon <parte del nombre o direccion>.
 
+# Que las tildes y las enies lleguen bien a quien lee la salida (nombres, asuntos, textos).
+try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
+
 function Conectar-Outlook {
   try {
     $script:ol = New-Object -ComObject Outlook.Application
@@ -276,4 +279,54 @@ function Estado-Respuesta($m) {
     if ($v -eq 104) { return "reenviado$cuando" }
   } catch {}
   return ""
+}
+
+# ---------------------------------------------------------------------------
+# Encontrar un correo de la bandeja sin equivocarse.
+# El "numero" es la posicion en la bandeja (mas nuevos primero) y CAMBIA si entra un correo
+# nuevo. Por eso cada listado da tambien una "clave" (el final del identificador interno de
+# Outlook), que no cambia nunca. Con -Clave se busca el correo exacto aunque se haya movido.
+# ---------------------------------------------------------------------------
+function Clave-DeCorreo($m) {
+  $id = [string]$m.EntryID
+  if ($id.Length -le 12) { return $id }
+  return $id.Substring($id.Length - 12)
+}
+
+function Buscar-Correo($store, [int]$numero, [string]$clave) {
+  $items = $store.GetDefaultFolder(6).Items
+  $items.Sort("[ReceivedTime]", $true)
+  $n = 0; $enNumero = $null; $porClave = $null; $numClave = 0
+  foreach ($m in $items) {
+    if ($m.Class -ne 43) { continue }
+    $n++
+    if ($n -eq $numero) { $enNumero = $m }
+    if ($clave -and -not $porClave -and (Clave-DeCorreo $m) -eq $clave) { $porClave = $m; $numClave = $n }
+    if ($enNumero -and (-not $clave -or $porClave)) { break }
+    if ($n -gt 2000) { break }
+  }
+  if ($clave) {
+    if ($porClave) {
+      # [Console]::Out y no Write-Output: lo que escribe una funcion con Write-Output se mezcla con lo que devuelve
+      if ($numClave -ne $numero) { [Console]::Out.WriteLine(("AVISO: la bandeja cambio (entraron correos). Ese correo ahora es el numero {0}, no el {1}. Se uso el correcto." -f $numClave, $numero)) }
+      return $porClave
+    }
+    Write-Output ("ERROR: no encontre el correo con clave {0} en la bandeja (se movio, se borro o es de otro buzon). Volve a listar los correos." -f $clave)
+    exit 1
+  }
+  if (-not $enNumero) { Write-Output "ERROR: no existe el correo numero $numero en ese buzon."; exit 1 }
+  return $enNumero
+}
+
+# Nombres de los adjuntos de un correo (sin las imagenes de la firma)
+function Adjuntos-DeCorreo($m) {
+  $r = @()
+  try {
+    foreach ($a in $m.Attachments) {
+      $oculto = $false
+      try { $oculto = [bool]$a.PropertyAccessor.GetProperty("http://schemas.microsoft.com/mapi/proptag/0x7FFE000B") } catch {}
+      if (-not $oculto) { $r += ("{0} ({1} KB)" -f $a.FileName, [math]::Max(1, [int]($a.Size / 1024))) }
+    }
+  } catch {}
+  return $r
 }

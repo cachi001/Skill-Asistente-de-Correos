@@ -41,7 +41,7 @@ Si dice Excel y ahora hay conector, ofrecé pasarla a Google.
 actualizás o la persona pregunta por ella, y ofrecé abrírsela (pregunta interactiva; si dice
 que sí: `Start-Process "<link o ruta>"`):
 
-    📊 Planilla de seguimiento:
+    Planilla de seguimiento:
     https://docs.google.com/spreadsheets/d/<id>/edit
 
 ## El formato estándar: 6 hojas, en este orden

@@ -141,9 +141,7 @@ navegable. Lo que no está validado sale con un hueco `[COMPLETAR]`, nunca con u
 
 Necesitás:
 
-- **Claude Code** (terminal o Claude Desktop), **Codex** u **OpenCode**, con tu sesión iniciada.
-  Gmail y la planilla en Google Sheets funcionan desde Claude Code; el Outlook institucional y la
-  planilla en Excel, desde los tres.
+- **Claude Code** (terminal o Claude Desktop), con tu sesión iniciada.
 - **Node.js**, para el comando de instalación (`npx`).
 - Según tu correo:
   - **Gmail**: el conector de Gmail activado (ver abajo cómo).
@@ -196,16 +194,6 @@ npx skills add https://github.com/cachi001/Skill-Asistente-de-Correos -g -a clau
 
 Reiniciá Claude Code y listo. Para comprobar que quedó instalada, escribí `/` y buscá
 **tup-asistente-correos**, o pedile directamente «ponete al día con los correos».
-
-**En Codex u OpenCode** es el mismo comando, cambiando el final:
-
-```bash
-npx skills add https://github.com/cachi001/Skill-Asistente-de-Correos -g -a codex opencode -y
-```
-
-- **OpenCode:** la primera vez te pregunta si lo dejás usar la carpeta de la skill: aceptá.
-- **Codex:** para manejar Outlook necesita el modo de acceso completo (en su modo normal bloquea
-  los programas). La skill te lo explica y te pide permiso antes.
 
 ### Freno de correos (opcional, recomendado con Gmail)
 

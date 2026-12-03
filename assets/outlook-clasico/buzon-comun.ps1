@@ -308,13 +308,15 @@ function Buscar-Correo($store, [int]$numero, [string]$clave) {
   if ($clave) {
     if ($porClave) {
       # [Console]::Out y no Write-Output: lo que escribe una funcion con Write-Output se mezcla con lo que devuelve
-      if ($numClave -ne $numero) { [Console]::Out.WriteLine(("AVISO: la bandeja cambio (entraron correos). Ese correo ahora es el numero {0}, no el {1}. Se uso el correcto." -f $numClave, $numero)) }
+      $script:numeroReal = $numClave
+      if ($numClave -ne $numero) { [Console]::Out.WriteLine(("AVISO: el numero {1} no corresponde a esa clave (puede que hayan entrado correos o que el numero estuviera mal). Ese correo es el numero {0}: se uso ese." -f $numClave, $numero)) }
       return $porClave
     }
     Write-Output ("ERROR: no encontre el correo con clave {0} en la bandeja (se movio, se borro o es de otro buzon). Volve a listar los correos." -f $clave)
     exit 1
   }
   if (-not $enNumero) { Write-Output "ERROR: no existe el correo numero $numero en ese buzon."; exit 1 }
+  $script:numeroReal = $numero
   return $enNumero
 }
 

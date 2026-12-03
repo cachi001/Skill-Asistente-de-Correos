@@ -43,7 +43,7 @@ $recortadoLargo = $cuerpo.Length -gt $limite
 if ($recortadoLargo) { $cuerpo = $cuerpo.Substring(0, $limite) }
 Write-Output $cuerpo.TrimEnd()
 
-$cmd = "leer-correo.ps1 -Numero {0} -Clave {1}{2} -Completo" -f $Numero, (Clave-DeCorreo $target), $(if ($Buzon) { " -Buzon `"$Buzon`"" } else { "" })
+$cmd = "leer-correo.ps1 -Numero {0} -Clave {1}{2} -Completo" -f $script:numeroReal, (Clave-DeCorreo $target), $(if ($Buzon) { " -Buzon `"$Buzon`"" } else { "" })
 if ($recortadoHistorial) { Write-Output "`n[Se omitio lo citado de mensajes anteriores. Para leer la conversacion entera: $cmd]" }
 if ($recortadoLargo -and -not $Completo) { Write-Output "`n[El texto es muy largo y se corto. Para leerlo entero: $cmd]" }
 if ($recortadoLargo -and $Completo) { Write-Output "`n[ATENCION: el correo es larguisimo y se mostraron solo los primeros $limite caracteres. Avisale a la persona que lo lea entero en Outlook antes de responder.]" }

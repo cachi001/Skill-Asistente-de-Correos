@@ -82,7 +82,7 @@ Todos corren **ocultos** (`-WindowStyle Hidden`), sin mostrar consolas a la pers
 El `-Numero` es el que devuelve el listado (orden: más nuevos primero) y **cambia si entra un
 correo nuevo**. Por eso cada fila trae también una `clave`, que no cambia nunca: pasá siempre
 `-Numero` **y** `-Clave` juntos. `crear-borrador` se niega a responder sin la clave. Si la
-bandeja cambió, el script avisa ("AVISO: la bandeja cambio") y usa el correo correcto.
+bandeja cambió, el script avisa ("AVISO: el numero ... no corresponde a esa clave") y usa el correo correcto.
 
 - **Ver qué buzones hay** (cuenta propia, otras cuentas, compartidos):
   `... listar-buzones.ps1`
